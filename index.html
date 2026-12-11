@@ -363,7 +363,7 @@
         .vtree-stage {
             position: relative;
             min-width: 680px;
-            padding: 16px 20px 24px 20px;
+            padding: 18px 20px 28px 20px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -373,28 +373,29 @@
             top: 0;
             left: 0;
             pointer-events: none;
-            z-index: 1;
+            z-index: 2;
             overflow: visible;
         }
         .vtree-levels {
             position: relative;
-            z-index: 2;
+            z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 78px;
+            gap: 96px;
         }
         .vtree-band {
-            background: #f4f5f7;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 12px 16px 16px 16px;
+            padding: 8px 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .vtree-band:first-child {
+            border-top: none;
         }
         .vtree-band-title {
             text-align: center;
             font-size: 12.5px;
             font-weight: bold;
             color: #334155;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
         .vtree-row {
             display: flex;
@@ -943,7 +944,7 @@
         renderPedigree();
     }
 
-    // 위 -> 아래 방향 화살표 SVG 커넥터 연결
+    // 위 -> 아래 방향 직선/꺾임 화살표 SVG 커넥터 연결
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
         const svg = stageEl.querySelector('.vtree-svg');
@@ -953,6 +954,7 @@
         const h = stageEl.scrollHeight;
         svg.setAttribute('width', w);
         svg.setAttribute('height', h);
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         svg.style.width = w + 'px';
         svg.style.height = h + 'px';
 
@@ -966,17 +968,17 @@
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
         let defsHtml = `
             <defs>
-                <marker id="vArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+                <marker id="vArrow" viewBox="0 0 10 10" refX="5" refY="8.5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M 1.5 0 L 8.5 0 L 5 9 z" fill="#475569" />
                 </marker>
-                <marker id="vArrowCross" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+                <marker id="vArrowCross" viewBox="0 0 10 10" refX="5" refY="8.5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+                    <path d="M 1.5 0 L 8.5 0 L 5 9 z" fill="#d97706" />
                 </marker>
             </defs>
         `;
 
         let pathsHtml = '';
-        edges.forEach(edge => {
+        edges.forEach((edge, idx) => {
             const fromEl = elMap.get(edge.from);
             const toEl = elMap.get(edge.to);
             if (!fromEl || !toEl) return;
@@ -987,13 +989,14 @@
             const x1 = fRect.left + fRect.width / 2 - stageRect.left;
             const y1 = fRect.bottom - stageRect.top;
             const x2 = tRect.left + tRect.width / 2 - stageRect.left;
-            const y2 = tRect.top - stageRect.top;
+            const y2 = tRect.top - stageRect.top - 2;
 
             if (y2 > y1 + 4) {
-                const midY = y1 + (y2 - y1) * 0.5;
+                const spread = ((idx % 5) - 2) * 5;
+                const midY = y1 + (y2 - y1) * 0.5 + spread;
                 const strokeColor = edge.cross ? '#d97706' : '#475569';
                 const markerUrl = edge.cross ? 'url(#vArrowCross)' : 'url(#vArrow)';
-                const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2 - 2}`;
+                const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
                 pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" marker-end="${markerUrl}" />`;
             }
         });
@@ -1023,12 +1026,14 @@
             renderSingleVerticalPedigree(wrap);
         }
 
-        requestAnimationFrame(() => drawAllVerticalTrees());
+        requestAnimationFrame(() => {
+            drawAllVerticalTrees();
+            setTimeout(drawAllVerticalTrees, 60);
+        });
     }
 
-    // 엑셀 전체 계통도: 세대(위 -> 아래)별 라인 블록 배치 + 동일 라인 누대 진행 화살표 + 라인 간 교배 화살표
+    // 엑셀 전체 계통도: 회색 큰 박스 없이 세대별 라인 박스들이 화살표로 직접 연결
     function renderLineProgressionOverallPedigree(wrap) {
-        // (라인 + 세대) 단위로 묶어 A라인 WD -> A라인 WF1 누대 진행을 층별로 표현
         const cellMap = new Map();
 
         sortedPedigreeList.forEach(item => {
@@ -1086,7 +1091,6 @@
             });
         });
 
-        // 세대 순(위 -> 아래)으로 그룹화
         const genTierMap = new Map();
         Array.from(cellMap.values()).forEach(c => {
             const tKey = `${c.genRank}__${c.gen}`;
