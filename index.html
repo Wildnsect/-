@@ -395,6 +395,7 @@
         /* 계통도 캔버스 */
         .pedigree-canvas-wrap {
             --pedigree-font-scale: 1;
+            --pedigree-size-scale: 1;
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
@@ -412,8 +413,8 @@
         .vtree-stage {
             position: relative;
             width: max-content;
-            min-width: 760px;
-            padding: 14px 20px 24px 20px;
+            min-width: 820px;
+            padding: calc(16px * var(--pedigree-size-scale)) calc(24px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale)) calc(24px * var(--pedigree-size-scale));
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -432,28 +433,27 @@
             z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 116px;
+            gap: calc(150px * var(--pedigree-size-scale));
         }
         .vtree-band {
-            padding: 4px 8px;
+            padding: calc(4px * var(--pedigree-size-scale)) calc(8px * var(--pedigree-size-scale));
         }
         .vtree-row {
             display: flex;
             flex-wrap: nowrap;
             justify-content: center;
             align-items: center;
-            gap: 12px;
+            gap: calc(18px * var(--pedigree-size-scale));
         }
 
-        /* 라인-세대 노드 카드 (라인 텍스트 제거, WD 성별 색상 적용) */
+        /* 라인-세대 노드 카드 (라인 텍스트 제거, WD는 성별 / 그 외는 세대별 고유 색상) */
         .line-box {
             flex: 0 0 auto;
-            min-width: 78px;
-            max-width: 130px;
+            min-width: calc(78px * var(--pedigree-size-scale));
             background: #e0f2fe;
-            border: 1.5px solid #38bdf8;
-            border-radius: 8px;
-            padding: 6px 10px;
+            border: 1.5px solid #0284c7;
+            border-radius: calc(8px * var(--pedigree-size-scale));
+            padding: calc(6px * var(--pedigree-size-scale)) calc(11px * var(--pedigree-size-scale));
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -461,46 +461,66 @@
         }
         .line-box:hover {
             transform: translateY(-1px);
-            border-color: #0284c7;
         }
-        /* WD 세대 수컷: 파란색 / 암컷: 주황색 */
+        .line-box-name {
+            font-size: calc(12px * var(--pedigree-font-scale));
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* WD 세대: 수컷 파랑 / 암컷 주황 */
         .line-box.wd-male {
             background: #dbeafe;
             border-color: #2563eb;
-        }
-        .line-box.wd-male .line-box-name {
             color: #1d4ed8;
         }
         .line-box.wd-female {
             background: #ffedd5;
             border-color: #ea580c;
-        }
-        .line-box.wd-female .line-box-name {
             color: #c2410c;
         }
-        .line-box.cross {
+        .line-box.wd-neutral {
+            background: #e0e7ff;
+            border-color: #4f46e5;
+            color: #3730a3;
+        }
+
+        /* WD 외 세대별 고유 색상 팔레트 */
+        .line-box.gen-color-0 {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #15803d;
+        }
+        .line-box.gen-color-1 {
             background: #f3e8ff;
             border-color: #9333ea;
+            color: #7e22ce;
         }
-        .line-box.cross .line-box-name {
-            color: #6b21a8;
+        .line-box.gen-color-2 {
+            background: #fce7f3;
+            border-color: #db2777;
+            color: #be185d;
         }
-        .line-box-name {
-            font-size: calc(12px * var(--pedigree-font-scale));
-            font-weight: bold;
+        .line-box.gen-color-3 {
+            background: #fef9c3;
+            border-color: #ca8a04;
+            color: #a16207;
+        }
+        .line-box.gen-color-4 {
+            background: #e0f2fe;
+            border-color: #0284c7;
             color: #0369a1;
-            white-space: nowrap;
         }
 
         /* 개체 노드 (특정개체전체계통도용) */
         .vtree-node {
             flex: 0 0 auto;
-            min-width: 130px;
-            max-width: 210px;
+            min-width: calc(130px * var(--pedigree-size-scale));
+            max-width: calc(220px * var(--pedigree-size-scale));
             background: #e0f2fe;
-            border: 1.5px solid #38bdf8;
-            border-radius: 8px;
-            padding: 7px 10px;
+            border: 1.5px solid #0284c7;
+            border-radius: calc(8px * var(--pedigree-size-scale));
+            padding: calc(7px * var(--pedigree-size-scale)) calc(10px * var(--pedigree-size-scale));
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -513,12 +533,28 @@
             background: #ffedd5;
             border-color: #ea580c;
         }
-        .vtree-node.selected {
-            outline: 2px solid #0f172a;
+        .vtree-node.gen-color-0 {
+            background: #dcfce7;
+            border-color: #16a34a;
         }
-        .vtree-node.cross {
+        .vtree-node.gen-color-1 {
             background: #f3e8ff;
             border-color: #9333ea;
+        }
+        .vtree-node.gen-color-2 {
+            background: #fce7f3;
+            border-color: #db2777;
+        }
+        .vtree-node.gen-color-3 {
+            background: #fef9c3;
+            border-color: #ca8a04;
+        }
+        .vtree-node.gen-color-4 {
+            background: #e0f2fe;
+            border-color: #0284c7;
+        }
+        .vtree-node.selected {
+            outline: 2.5px solid #0f172a;
         }
         .vtree-node-badge {
             font-size: calc(9.5px * var(--pedigree-font-scale));
@@ -717,14 +753,14 @@
             <div class="pedigree-style-item">
                 <label for="pedigreeCanvasScale">계통도 전체 크기(%)</label>
                 <div class="range-row">
-                    <input type="range" id="pedigreeCanvasScale" min="60" max="150" value="100" step="5" oninput="updatePedigreeStyle()">
+                    <input type="range" id="pedigreeCanvasScale" min="65" max="140" value="100" step="5" oninput="updatePedigreeStyle()">
                     <span class="range-val" id="pedigreeCanvasScaleVal">100%</span>
                 </div>
             </div>
             <div class="pedigree-style-item">
                 <label for="pedigreeFontSize">글자 크기 비율(%)</label>
                 <div class="range-row">
-                    <input type="range" id="pedigreeFontSize" min="70" max="150" value="100" step="5" oninput="updatePedigreeStyle()">
+                    <input type="range" id="pedigreeFontSize" min="75" max="140" value="100" step="5" oninput="updatePedigreeStyle()">
                     <span class="range-val" id="pedigreeFontSizeVal">100%</span>
                 </div>
             </div>
@@ -780,6 +816,7 @@
     // 계통도 상태 (전체 세대 시트 기준)
     let pedigreeMap = {};
     let sortedPedigreeList = [];
+    let nonWdGenColorMap = new Map();
 
     const GENERATION_ORDER = {
         'WD': 1,
@@ -827,33 +864,34 @@
         renderPedigree();
     }
 
-    // transform: scale()과 외곽 박스 크기 동기화 + 화살표 재계산
+    // 계통도 전체 크기(%) 조절 시 카드/간격/선 함께 연동
     function updatePedigreeStyle() {
         const canvasScalePct = parseInt(document.getElementById("pedigreeCanvasScale").value, 10) || 100;
         const fontSizePct = parseInt(document.getElementById("pedigreeFontSize").value, 10) || 100;
         const fontFamily = document.getElementById("pedigreeFontFamily").value;
-        const scaleRatio = canvasScalePct / 100;
+
+        const sizeRatio = canvasScalePct / 100;
+        const fontRatio = fontSizePct / 100;
 
         document.getElementById("pedigreeCanvasScaleVal").innerText = `${canvasScalePct}%`;
         document.getElementById("pedigreeFontSizeVal").innerText = `${fontSizePct}%`;
 
         const wrap = document.getElementById("pedigreeCanvasWrap");
         wrap.style.fontFamily = fontFamily;
-        wrap.style.setProperty("--pedigree-font-scale", (fontSizePct / 100).toFixed(2));
+        wrap.style.setProperty("--pedigree-size-scale", sizeRatio.toFixed(2));
+        wrap.style.setProperty("--pedigree-font-scale", fontRatio.toFixed(2));
 
         const scaleOuter = wrap.querySelector(".pedigree-scale-outer");
         const scaleInner = wrap.querySelector(".pedigree-scale-inner");
         if (scaleOuter && scaleInner) {
-            scaleInner.style.transform = `scale(${scaleRatio})`;
-            const baseW = scaleInner.offsetWidth;
-            const baseH = scaleInner.offsetHeight;
-            scaleOuter.style.width = `${Math.ceil(baseW * scaleRatio)}px`;
-            scaleOuter.style.height = `${Math.ceil(baseH * scaleRatio)}px`;
+            scaleInner.style.transform = "none";
+            scaleOuter.style.width = `${scaleInner.offsetWidth}px`;
+            scaleOuter.style.height = `${scaleInner.offsetHeight}px`;
         }
 
         drawAllVerticalTrees();
         requestAnimationFrame(() => drawAllVerticalTrees());
-        setTimeout(drawAllVerticalTrees, 80);
+        setTimeout(drawAllVerticalTrees, 70);
     }
 
     if (document.fonts && document.fonts.ready) {
@@ -1022,7 +1060,30 @@
         });
 
         sortedPedigreeList = Object.values(pedigreeMap).sort(compareByGenThenYearAsc);
+
+        // WD 외 세대별 고유 색상 인덱스 매핑
+        nonWdGenColorMap = new Map();
+        const nonWdGens = Array.from(new Set(
+            sortedPedigreeList
+                .map(x => (x.gen || "").toUpperCase())
+                .filter(g => g && g !== "WD")
+        ));
+        nonWdGens.forEach((g, idx) => {
+            nonWdGenColorMap.set(g, `gen-color-${idx % 5}`);
+        });
+
         populatePedigreeSelect();
+    }
+
+    function getBoxColorClass(gen, items) {
+        const gUpper = String(gen || "").toUpperCase();
+        if (gUpper === "WD") {
+            const sexes = new Set((items || []).map(x => x.sex).filter(Boolean));
+            if (sexes.has("M") && !sexes.has("F")) return "wd-male";
+            if (sexes.has("F") && !sexes.has("M")) return "wd-female";
+            return "wd-neutral";
+        }
+        return nonWdGenColorMap.get(gUpper) || "gen-color-0";
     }
 
     function populatePedigreeSelect(filteredList = sortedPedigreeList) {
@@ -1076,7 +1137,7 @@
         renderPedigree();
     }
 
-    // stageEl의 비확대 레이아웃 좌표(offsetLeft/offsetTop) 기준으로 화살표 생성
+    // 연결선 겹침 방지: 각 연결선마다 고유 높이(midY)와 출발/도착 오프셋 배정
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
         const svg = stageEl.querySelector('.vtree-svg');
@@ -1118,36 +1179,48 @@
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
         const validEdges = [];
 
+        // 동일 출발/도착 노드의 여러 선이 같은 x점에 겹치지 않도록 포트 분배
+        const fromPorts = new Map();
+        const toPorts = new Map();
+        edges.forEach(edge => {
+            if (!elMap.has(edge.from) || !elMap.has(edge.to)) return;
+            if (!fromPorts.has(edge.from)) fromPorts.set(edge.from, []);
+            fromPorts.get(edge.from).push(edge.to);
+            if (!toPorts.has(edge.to)) toPorts.set(edge.to, []);
+            toPorts.get(edge.to).push(edge.from);
+        });
+
         edges.forEach(edge => {
             const f = elMap.get(edge.from);
             const t = elMap.get(edge.to);
             if (!f || !t) return;
 
-            const x1 = f.left + f.width / 2;
-            const y1 = f.top + f.height;
-            const x2 = t.left + t.width / 2;
-            const y2 = t.top - 5;
+            const fList = fromPorts.get(edge.from) || [edge.to];
+            const fIdx = fList.indexOf(edge.to);
+            const fSpread = fList.length > 1 ? ((fIdx / (fList.length - 1)) - 0.5) * Math.min(24, f.width * 0.35) : 0;
 
-            if (y2 > y1 + 8) {
+            const tList = toPorts.get(edge.to) || [edge.from];
+            const tIdx = tList.indexOf(edge.from);
+            const tSpread = tList.length > 1 ? ((tIdx / (tList.length - 1)) - 0.5) * Math.min(24, t.width * 0.35) : 0;
+
+            const x1 = f.left + f.width / 2 + fSpread;
+            const y1 = f.top + f.height;
+            const x2 = t.left + t.width / 2 + tSpread;
+            const y2 = t.top - 6;
+
+            if (y2 > y1 + 12) {
                 validEdges.push({ ...edge, x1, y1, x2, y2 });
             }
         });
 
-        const laneCounters = new Map();
+        // 같은 세대 간격 구간 내에서 엣지마다 고유 midY 레인 할당
+        const bandGroups = new Map();
         validEdges.forEach(e => {
-            const bandKey = `${Math.round(e.y1 / 40)}_${Math.round(e.y2 / 40)}`;
-            const idx = laneCounters.get(bandKey) || 0;
-            laneCounters.set(bandKey, idx + 1);
-            e.laneIndex = idx;
-            e.laneTotal = 1;
-        });
-        validEdges.forEach(e => {
-            const bandKey = `${Math.round(e.y1 / 40)}_${Math.round(e.y2 / 40)}`;
-            e.laneTotal = laneCounters.get(bandKey) || 1;
+            const bKey = `${Math.round(e.y1 / 50)}_${Math.round(e.y2 / 50)}`;
+            if (!bandGroups.has(bKey)) bandGroups.set(bKey, []);
+            bandGroups.get(bKey).push(e);
         });
 
-        // 박스 색상(파랑/주황/보라)과 겹치지 않는 독립 색상 사용:
-        // 동일 라인 진행 = 청록(#0f766e), 교배 연결 = 진홍(#be123c)
         let defsHtml = `
             <defs>
                 <marker id="arrowSameLine" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -1160,15 +1233,21 @@
         `;
 
         let pathsHtml = '';
-        validEdges.forEach(e => {
-            const usableSpan = Math.max(24, (e.y2 - e.y1) - 20);
-            const step = usableSpan / (e.laneTotal + 1);
-            const midY = e.y1 + 10 + step * (e.laneIndex + 1);
+        bandGroups.forEach(group => {
+            // 목표 x좌표 순으로 정렬해 가로선 높이(midY)를 계단식으로 분리
+            group.sort((a, b) => a.x2 - b.x2);
+            const count = group.length;
+            const minY = Math.min(...group.map(g => g.y1)) + 16;
+            const maxY = Math.max(...group.map(g => g.y2)) - 16;
+            const span = Math.max(24, maxY - minY);
 
-            const strokeColor = e.cross ? '#be123c' : '#0f766e';
-            const markerUrl = e.cross ? 'url(#arrowCrossLine)' : 'url(#arrowSameLine)';
-            const d = `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`;
-            pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linejoin="round" marker-end="${markerUrl}" />`;
+            group.forEach((e, i) => {
+                const midY = count === 1 ? (e.y1 + e.y2) / 2 : minY + (span * i) / (count - 1);
+                const strokeColor = e.cross ? '#be123c' : '#0f766e';
+                const markerUrl = e.cross ? 'url(#arrowCrossLine)' : 'url(#arrowSameLine)';
+                const d = `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`;
+                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linejoin="round" marker-end="${markerUrl}" />`;
+            });
         });
 
         svg.innerHTML = defsHtml + pathsHtml;
@@ -1201,17 +1280,7 @@
         updatePedigreeStyle();
     }
 
-    function getWdSexClass(gen, items) {
-        if (String(gen || "").toUpperCase() !== "WD") return "";
-        const sexes = new Set((items || []).map(x => x.sex).filter(Boolean));
-        if (sexes.size === 1) {
-            if (sexes.has("M")) return "wd-male";
-            if (sexes.has("F")) return "wd-female";
-        }
-        return "";
-    }
-
-    // 엑셀 전체 계통도
+    // 엑셀 전체 계통도: 교배 연결 기반 자동 정렬 + 세대별 고유 색상
     function renderLineProgressionOverallPedigree(wrap) {
         const cellMap = new Map();
 
@@ -1228,7 +1297,7 @@
                     minYear: item.year,
                     repNormId: item.normId,
                     items: [],
-                    hasCrossParent: false
+                    parentKeys: []
                 });
             }
             const c = cellMap.get(cellKey);
@@ -1253,14 +1322,13 @@
 
                 const parentCellKey = `${pLine}__${pGen}`;
                 if (cellMap.has(parentCellKey) && parentCellKey !== childCellKey) {
-                    const isCross = pLine !== child.line;
-                    if (isCross) {
-                        childCell.hasCrossParent = true;
+                    if (!childCell.parentKeys.includes(parentCellKey)) {
+                        childCell.parentKeys.push(parentCellKey);
                     }
                     const eKey = `${parentCellKey}__TO__${childCellKey}`;
                     if (!edgeSet.has(eKey)) {
                         edgeSet.add(eKey);
-                        edges.push({ from: parentCellKey, to: childCellKey, cross: isCross });
+                        edges.push({ from: parentCellKey, to: childCellKey, cross: pLine !== child.line });
                     }
                 }
             });
@@ -1275,23 +1343,38 @@
             genTierMap.get(tKey).cells.push(c);
         });
 
-        const sortedTiers = Array.from(genTierMap.values())
-            .sort((a, b) => a.genRank - b.genRank)
-            .map(t => ({
-                ...t,
-                cells: [...t.cells].sort((x, y) => {
-                    if (x.hasCrossParent !== y.hasCrossParent) return x.hasCrossParent ? 1 : -1;
+        const sortedTiers = Array.from(genTierMap.values()).sort((a, b) => a.genRank - b.genRank);
+        const positionIndexMap = new Map();
+
+        sortedTiers.forEach((tier, tierIdx) => {
+            if (tierIdx === 0) {
+                tier.cells.sort((x, y) => {
                     if (x.minYear !== y.minYear) return x.minYear - y.minYear;
                     return x.line.localeCompare(y.line, 'ko');
-                })
-            }));
+                });
+            } else {
+                tier.cells.sort((x, y) => {
+                    const xAvg = x.parentKeys.length > 0
+                        ? x.parentKeys.reduce((acc, pk) => acc + (positionIndexMap.get(pk) ?? 999), 0) / x.parentKeys.length
+                        : 999;
+                    const yAvg = y.parentKeys.length > 0
+                        ? y.parentKeys.reduce((acc, pk) => acc + (positionIndexMap.get(pk) ?? 999), 0) / y.parentKeys.length
+                        : 999;
+                    if (xAvg !== yAvg) return xAvg - yAvg;
+                    if (x.minYear !== y.minYear) return x.minYear - y.minYear;
+                    return x.line.localeCompare(y.line, 'ko');
+                });
+            }
+            tier.cells.forEach((c, idx) => {
+                positionIndexMap.set(c.cellKey, idx);
+            });
+        });
 
         const bandsHtml = sortedTiers.map(t => {
             const cards = t.cells.map(c => {
-                const wdClass = getWdSexClass(c.gen, c.items);
-                const crossClass = c.hasCrossParent ? "cross" : "";
+                const colorClass = getBoxColorClass(c.gen, c.items);
                 return `
-                    <div class="line-box ${wdClass} ${crossClass}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
+                    <div class="line-box ${colorClass}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
                         <div class="line-box-name">${c.line} (${c.gen})</div>
                     </div>
                 `;
@@ -1393,11 +1476,10 @@
                 <div class="vtree-band">
                     <div class="vtree-row">
                         ${ancestorNodes.map(n => {
-                            const isCross = n.line !== targetNode.line;
-                            const wdClass = getWdSexClass(n.gen, [n]);
+                            const colorClass = getBoxColorClass(n.gen, [n]);
                             const clickId = pedigreeMap[n.normId] ? n.normId : "";
                             return `
-                                <div class="vtree-node ${wdClass} ${isCross ? "cross" : ""}" data-node-key="${n.normId}" ${clickId ? `onclick="focusSinglePedigree('${clickId}')"` : ""}>
+                                <div class="vtree-node ${colorClass}" data-node-key="${n.normId}" ${clickId ? `onclick="focusSinglePedigree('${clickId}')"` : ""}>
                                     <div class="vtree-node-badge">${n.roleLabel || "조상"} · ${n.line}</div>
                                     <div class="vtree-node-title">${n.id}</div>
                                 </div>
@@ -1408,11 +1490,11 @@
             `);
         }
 
-        const tWdClass = getWdSexClass(targetNode.gen, [targetNode]);
+        const tColorClass = getBoxColorClass(targetNode.gen, [targetNode]);
         levelsHtml.push(`
             <div class="vtree-band">
                 <div class="vtree-row">
-                    <div class="vtree-node selected ${tWdClass}" data-node-key="${targetNode.normId}">
+                    <div class="vtree-node selected ${tColorClass}" data-node-key="${targetNode.normId}">
                         <div class="vtree-node-badge">기준 · ${targetNode.line} · ${targetNode.gen}</div>
                         <div class="vtree-node-title">${targetNode.id}</div>
                     </div>
@@ -1425,11 +1507,9 @@
                 <div class="vtree-band">
                     <div class="vtree-row">
                         ${descendantNodes.map(d => {
-                            const isCross = (d.sireNorm && pedigreeMap[d.sireNorm] && pedigreeMap[d.sireNorm].line !== d.line) ||
-                                            (d.damNorm && pedigreeMap[d.damNorm] && pedigreeMap[d.damNorm].line !== d.line);
-                            const wdClass = getWdSexClass(d.gen, [d]);
+                            const colorClass = getBoxColorClass(d.gen, [d]);
                             return `
-                                <div class="vtree-node ${wdClass} ${isCross ? "cross" : ""}" data-node-key="${d.normId}" onclick="focusSinglePedigree('${d.normId}')">
+                                <div class="vtree-node ${colorClass}" data-node-key="${d.normId}" onclick="focusSinglePedigree('${d.normId}')">
                                     <div class="vtree-node-badge">${d.line} · ${d.gen}</div>
                                     <div class="vtree-node-title">${d.id}</div>
                                 </div>
