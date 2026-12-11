@@ -362,7 +362,7 @@
         }
         .vtree-stage {
             position: relative;
-            min-width: 640px;
+            min-width: 680px;
             padding: 16px 20px 24px 20px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
@@ -374,13 +374,14 @@
             left: 0;
             pointer-events: none;
             z-index: 1;
+            overflow: visible;
         }
         .vtree-levels {
             position: relative;
             z-index: 2;
             display: flex;
             flex-direction: column;
-            gap: 72px;
+            gap: 78px;
         }
         .vtree-band {
             background: #f4f5f7;
@@ -403,14 +404,14 @@
             gap: 24px;
         }
 
-        /* 라인 블록 카드 (전체계통도용) */
+        /* 라인-세대 노드 카드 (전체계통도용) */
         .line-box {
             min-width: 165px;
-            max-width: 215px;
+            max-width: 220px;
             background: #e6f2ff;
             border: 1.5px solid #93c5fd;
             border-radius: 14px;
-            padding: 11px 14px;
+            padding: 10px 14px;
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -428,7 +429,7 @@
             font-size: 14px;
             font-weight: bold;
             color: #0b4a8b;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
         .line-box-meta {
             font-size: 11px;
@@ -572,7 +573,7 @@
             </div>
             <div class="menu-card" onclick="switchView('pedigree')">
                 <h3>🌿 계통도 뷰어</h3>
-                <p><strong>엑셀 전체 계통도</strong>는 실제 라인별 블록과 교배 화살표로 보여주고, <strong>특정개체전체계통도</strong>는 선택한 개체의 상·하위 계보를 세로 화살표 트리로 추적합니다.</p>
+                <p><strong>엑셀 전체 계통도</strong>는 세대별 라인 진행과 라인 간 교배 화살표를 보여주고, <strong>특정개체전체계통도</strong>는 선택한 개체의 상·하위 계보를 세로 화살표 트리로 추적합니다.</p>
             </div>
         </div>
     </div>
@@ -745,20 +746,17 @@
         return String(val).replace(/\s+/g, "").trim().toUpperCase();
     }
 
-    // 고유번호 유효성 검사: [라인]-[세대]-[연도] 등 고유번호 규칙에 맞는 문자열만 허용
-    // 설명문, 수식, 점수표, 세대명 문자열 등이 개체/라인으로 오인되는 현상 방지
     function isValidSpecimenId(rawId) {
         const str = String(rawId || "").trim();
         if (!str || str.length < 5 || str.length > 45) return false;
-        if (/\s/.test(str)) return false; // 공백 포함 문장/설명문 제외
-        if (/[=×+/%~()[\]{}$\\]/.test(str)) return false; // 수식/범위/설명 기호 제외
+        if (/\s/.test(str)) return false;
+        if (/[=×+/%~()[\]{}$\\]/.test(str)) return false;
         if (str.includes("고유번호") || str.includes("고유 번호")) return false;
 
         const parts = str.split("-");
         if (parts.length < 3) return false;
 
         const linePart = parts[0].trim();
-        // 라인 코드는 짧은 영문/숫자(예: A, B, L01 등)여야 하며 세대명 자체는 라인으로 취급하지 않음
         if (!/^[A-Za-z0-9]{1,8}$/.test(linePart)) return false;
         if (GEN_TOKENS.has(linePart.toUpperCase())) return false;
 
@@ -770,7 +768,6 @@
         return hasYear;
     }
 
-    // 고유번호 구성: 라인-세대-채집연도 또는 출생(누대)연도-번호-암수-체장mm
     function parseCodeMeta(rawId, fallbackSheet) {
         const str = String(rawId || "").trim();
         const parts = str.split("-");
@@ -800,7 +797,6 @@
         return { line, gen, genRank, year, sex, num, size };
     }
 
-    // 세대 순 -> 같은 세대수 내 연도 빠른 순(오름차순)
     function compareByGenThenYearAsc(a, b) {
         if (a.genRank !== b.genRank) return a.genRank - b.genRank;
         if (a.gen !== b.gen) return a.gen.localeCompare(b.gen, 'ko');
@@ -851,7 +847,6 @@
 
                 const normId = normalizeId(rawId);
 
-                // WD, WF0은 A열 개체 고유번호만 존재; WF1 등 그 외 세대 시트는 A열 개체, D열(3) 부, E열(4) 모
                 const rawSire = isWildSheet ? "" : (row[3] ? String(row[3]).trim() : "");
                 const rawDam = isWildSheet ? "" : (row[4] ? String(row[4]).trim() : "");
 
@@ -971,10 +966,10 @@
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
         let defsHtml = `
             <defs>
-                <marker id="vArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <marker id="vArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
                     <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
                 </marker>
-                <marker id="vArrowCross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <marker id="vArrowCross" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
                     <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
                 </marker>
             </defs>
@@ -1023,7 +1018,7 @@
         }
 
         if (pedigreeMode === 'all') {
-            renderLineLevelOverallPedigree(wrap);
+            renderLineProgressionOverallPedigree(wrap);
         } else {
             renderSingleVerticalPedigree(wrap);
         }
@@ -1031,91 +1026,100 @@
         requestAnimationFrame(() => drawAllVerticalTrees());
     }
 
-    // 엑셀 전체 계통도: 실제 라인 블록 + 라인 간 교배 화살표
-    function renderLineLevelOverallPedigree(wrap) {
-        const lineStatsMap = new Map();
+    // 엑셀 전체 계통도: 세대(위 -> 아래)별 라인 블록 배치 + 동일 라인 누대 진행 화살표 + 라인 간 교배 화살표
+    function renderLineProgressionOverallPedigree(wrap) {
+        // (라인 + 세대) 단위로 묶어 A라인 WD -> A라인 WF1 누대 진행을 층별로 표현
+        const cellMap = new Map();
 
         sortedPedigreeList.forEach(item => {
             const lineKey = item.line;
-            if (!lineKey) return;
-            if (!lineStatsMap.has(lineKey)) {
-                lineStatsMap.set(lineKey, {
+            const genKey = item.gen || "-";
+            const cellKey = `${lineKey}__${genKey}`;
+            if (!cellMap.has(cellKey)) {
+                cellMap.set(cellKey, {
+                    cellKey,
                     line: lineKey,
+                    gen: genKey,
+                    genRank: item.genRank,
                     items: [],
-                    minGenRank: item.genRank,
-                    maxGenRank: item.genRank,
                     minYear: item.year,
                     maxYear: item.year,
                     repNormId: item.normId,
+                    parentLines: new Set(),
                     hasCrossParent: false
                 });
             }
-            const st = lineStatsMap.get(lineKey);
-            st.items.push(item);
-            if (item.genRank < st.minGenRank) st.minGenRank = item.genRank;
-            if (item.genRank > st.maxGenRank) st.maxGenRank = item.genRank;
-            if (item.year < st.minYear) st.minYear = item.year;
-            if (item.year > st.maxYear && item.year < 9999) st.maxYear = item.year;
+            const c = cellMap.get(cellKey);
+            c.items.push(item);
+            if (item.year < c.minYear) c.minYear = item.year;
+            if (item.year > c.maxYear && item.year < 9999) c.maxYear = item.year;
         });
 
-        const lineEdgeSet = new Set();
-        const lineEdges = [];
+        const edgeSet = new Set();
+        const edges = [];
 
         sortedPedigreeList.forEach(child => {
-            const childLine = child.line;
-            if (!childLine) return;
+            const childCellKey = `${child.line}__${child.gen || "-"}`;
+            const childCell = cellMap.get(childCellKey);
+            if (!childCell) return;
+
             const parents = [child.sireNorm, child.damNorm].filter(Boolean);
             parents.forEach(pNorm => {
                 const pNode = pedigreeMap[pNorm];
-                const parentLine = pNode ? pNode.line : parseCodeMeta(pNorm, "").line;
-                if (parentLine && parentLine !== childLine && lineStatsMap.has(parentLine) && lineStatsMap.has(childLine)) {
-                    const edgeKey = `${parentLine}__TO__${childLine}`;
-                    if (!lineEdgeSet.has(edgeKey)) {
-                        lineEdgeSet.add(edgeKey);
-                        lineEdges.push({ from: `line_${parentLine}`, to: `line_${childLine}`, cross: true });
-                        lineStatsMap.get(childLine).hasCrossParent = true;
+                const pLine = pNode ? pNode.line : parseCodeMeta(pNorm, "").line;
+                const pGen = pNode ? (pNode.gen || "-") : (parseCodeMeta(pNorm, "").gen || "-");
+                if (!pLine) return;
+
+                const parentCellKey = `${pLine}__${pGen}`;
+                if (cellMap.has(parentCellKey) && parentCellKey !== childCellKey) {
+                    const isCross = pLine !== child.line;
+                    if (isCross) {
+                        childCell.parentLines.add(pLine);
+                        childCell.hasCrossParent = true;
+                    }
+                    const eKey = `${parentCellKey}__TO__${childCellKey}`;
+                    if (!edgeSet.has(eKey)) {
+                        edgeSet.add(eKey);
+                        edges.push({ from: parentCellKey, to: childCellKey, cross: isCross });
                     }
                 }
             });
         });
 
-        const allLines = Array.from(lineStatsMap.values()).sort((a, b) => {
-            if (a.minGenRank !== b.minGenRank) return a.minGenRank - b.minGenRank;
-            if (a.minYear !== b.minYear) return a.minYear - b.minYear;
-            return a.line.localeCompare(b.line, 'ko');
+        // 세대 순(위 -> 아래)으로 그룹화
+        const genTierMap = new Map();
+        Array.from(cellMap.values()).forEach(c => {
+            const tKey = `${c.genRank}__${c.gen}`;
+            if (!genTierMap.has(tKey)) {
+                genTierMap.set(tKey, { gen: c.gen, genRank: c.genRank, cells: [] });
+            }
+            genTierMap.get(tKey).cells.push(c);
         });
 
-        const baseLines = allLines.filter(l => !l.hasCrossParent);
-        const crossLines = allLines.filter(l => l.hasCrossParent);
+        const sortedTiers = Array.from(genTierMap.values())
+            .sort((a, b) => a.genRank - b.genRank)
+            .map(t => ({
+                ...t,
+                cells: [...t.cells].sort((x, y) => {
+                    if (x.minYear !== y.minYear) return x.minYear - y.minYear;
+                    return x.line.localeCompare(y.line, 'ko');
+                })
+            }));
 
-        const bands = [];
-        if (baseLines.length > 0) {
-            bands.push({ title: "① 도입 / 기초 라인 (연도 빠른 순)", list: baseLines });
-        }
-        if (crossLines.length > 0) {
-            bands.push({ title: "② 라인 간 교배 / 연결 라인 (화살표 방향 추적)", list: crossLines });
-        }
-
-        if (bands.length === 0) {
-            wrap.innerHTML = `<div class="pedigree-empty">표시할 유효 라인 데이터가 없습니다.</div>`;
-            return;
-        }
-
-        const bandsHtml = bands.map(b => {
-            const cards = b.list.map(l => {
-                const sortedItems = [...l.items].sort(compareByGenThenYearAsc);
-                const gens = Array.from(new Set(sortedItems.map(x => x.gen).filter(Boolean)));
-                const genSummary = gens.length > 0 ? gens.join(" → ") : "-";
-                const yrText = l.minYear < 9999
-                    ? (l.maxYear < 9999 && l.maxYear !== l.minYear ? `${l.minYear}~${l.maxYear}년` : `${l.minYear}년`)
+        const bandsHtml = sortedTiers.map((t, idx) => {
+            const cards = t.cells.map(c => {
+                const yrText = c.minYear < 9999
+                    ? (c.maxYear < 9999 && c.maxYear !== c.minYear ? `${c.minYear}~${c.maxYear}년` : `${c.minYear}년`)
                     : "연도미상";
+                const crossNote = c.hasCrossParent && c.parentLines.size > 0
+                    ? `<br><span style="color:#b45309;font-weight:bold;">교배 유입: ${Array.from(c.parentLines).join(", ")}</span>`
+                    : "";
 
                 return `
-                    <div class="line-box ${l.hasCrossParent ? "cross" : ""}" data-node-key="line_${l.line}" onclick="focusSinglePedigree('${l.repNormId}')">
-                        <div class="line-box-name">${l.line} 라인</div>
+                    <div class="line-box ${c.hasCrossParent ? "cross" : ""}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
+                        <div class="line-box-name">${c.line} 라인 (${c.gen})</div>
                         <div class="line-box-meta">
-                            ${l.items.length}개체 · ${yrText}<br>
-                            세대: ${genSummary}
+                            ${c.items.length}개체 · ${yrText}${crossNote}
                         </div>
                     </div>
                 `;
@@ -1123,17 +1127,17 @@
 
             return `
                 <div class="vtree-band">
-                    <div class="vtree-band-title">${b.title}</div>
+                    <div class="vtree-band-title">${idx + 1}. ${t.gen} 세대 (${t.cells.length}개 라인 · 연도 빠른 순)</div>
                     <div class="vtree-row">${cards}</div>
                 </div>
             `;
         }).join("");
 
-        const safeEdgesJson = JSON.stringify(lineEdges).replace(/"/g, '&quot;');
+        const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
 
         wrap.innerHTML = `
             <div style="margin-bottom:12px;font-size:13px;color:#334155;font-weight:bold;">
-                엑셀 전체 계통도 · 라인 단위 요약 및 라인 간 교배 화살표(클릭 시 대표 개체 계통으로 이동)
+                엑셀 전체 계통도 · 세대 누대 진행(위→아래) 및 교배 화살표(회색: 동일 라인 누대, 주황색: 타 라인 교배)
             </div>
             <div class="vtree-stage" data-edges="${safeEdgesJson}">
                 <svg class="vtree-svg"></svg>
