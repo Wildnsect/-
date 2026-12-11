@@ -352,116 +352,97 @@
             .pedigree-toolbar { grid-template-columns: 1fr; }
         }
 
-        /* 나무 트리 캔버스 스타일 */
+        /* 위 -> 아래 세로 트리 스타일 */
         .pedigree-canvas-wrap {
-            background: #ffffff;
+            background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             padding: 20px;
             overflow-x: auto;
         }
-        .tree-stage {
+        .vtree-stage {
             position: relative;
-            min-width: 760px;
-            padding: 10px 0;
+            min-width: 720px;
+            padding: 12px 16px 20px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
         }
-        .tree-svg-layer {
+        .vtree-svg {
             position: absolute;
             top: 0;
             left: 0;
             pointer-events: none;
             z-index: 1;
         }
-        .tree-columns {
+        .vtree-levels {
             position: relative;
             z-index: 2;
             display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
+            flex-direction: column;
             gap: 64px;
         }
-        .tree-col {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            min-width: 210px;
-            max-width: 245px;
-            flex: 1;
+        .vtree-band {
+            background: #f4f5f7;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px 16px 14px;
         }
-        .tree-col-header {
-            font-size: 12px;
+        .vtree-band-title {
+            text-align: center;
+            font-size: 12.5px;
             font-weight: bold;
             color: #334155;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            padding: 6px 10px;
+            margin-bottom: 12px;
+        }
+        .vtree-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 22px;
+        }
+        .vtree-node {
+            min-width: 175px;
+            max-width: 230px;
+            background: #e6f2ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            padding: 9px 12px;
             text-align: center;
-        }
-        .tree-node {
-            background: #ffffff;
-            border: 1.5px solid #64748b;
-            border-radius: 7px;
-            padding: 9px 11px;
             cursor: pointer;
-            font-size: 11.5px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-            transition: border-color 0.15s ease, transform 0.12s ease;
+            box-sizing: border-box;
+            transition: transform 0.12s ease, border-color 0.12s ease;
         }
-        .tree-node:hover {
+        .vtree-node:hover {
             transform: translateY(-1px);
             border-color: #0284c7;
         }
-        .tree-node.selected {
+        .vtree-node.selected {
+            background: #dbeafe;
             border: 2px solid #0284c7;
-            background: #f0f9ff;
         }
-        .tree-node.sire {
-            border-left: 4px solid #2563eb;
+        .vtree-node.cross {
+            background: #fef3c7;
+            border-color: #f59e0b;
         }
-        .tree-node.dam {
-            border-left: 4px solid #db2777;
-        }
-        .tree-node.cross-line {
-            background: #fffbeb;
-            border-color: #d97706;
-        }
-        .tree-node-tag {
+        .vtree-node-badge {
             font-size: 10px;
             font-weight: bold;
             color: #0369a1;
             margin-bottom: 2px;
         }
-        .tree-node-id {
-            font-weight: bold;
+        .vtree-node-title {
             font-size: 12.5px;
-            color: #0f172a;
-            margin-bottom: 3px;
+            font-weight: bold;
+            color: #0b4a8b;
             word-break: break-all;
         }
-        .tree-node-sub {
+        .vtree-node-sub {
+            font-size: 10.5px;
             color: #475569;
-            font-size: 11px;
-            line-height: 1.35;
-        }
-
-        .line-tree-card {
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 22px;
-            background: #f8fafc;
-        }
-        .line-tree-card:last-child {
-            margin-bottom: 0;
-        }
-        .line-tree-title {
-            font-size: 15px;
-            font-weight: bold;
-            color: #0f172a;
-            margin-bottom: 12px;
-            padding-bottom: 6px;
-            border-bottom: 1.5px solid #cbd5e1;
+            margin-top: 3px;
+            line-height: 1.3;
         }
 
         .pedigree-empty {
@@ -561,7 +542,7 @@
             </div>
             <div class="menu-card" onclick="switchView('pedigree')">
                 <h3>🌿 계통도 뷰어</h3>
-                <p><strong>엑셀 전체 계통도</strong>와 <strong>특정개체전체계통도</strong>를 나무 트리 연결선 형태로 시각화합니다. 같은 세대 내 연도가 빠른 순으로 정렬되며, 윗세대는 종충 ID만 연결하고 최종누대수를 그룹으로 표시합니다.</p>
+                <p><strong>엑셀 전체 계통도</strong>와 <strong>특정개체전체계통도</strong>를 위→아래 세로 트리 및 화살표 연결선으로 시각화합니다. 같은 세대 내 연도가 빠른 순으로 정렬됩니다.</p>
             </div>
         </div>
     </div>
@@ -658,7 +639,7 @@
         </div>
 
         <div class="pedigree-canvas-wrap" id="pedigreeCanvasWrap">
-            <div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 나무 트리 계통도를 표시합니다.</div>
+            <div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 세로 트리 계통도를 표시합니다.</div>
         </div>
 
         <div class="btn-group">
@@ -909,218 +890,80 @@
         renderPedigree();
     }
 
-    function collectAllAncestorsByTier(startNode) {
-        const tiers = [];
-        const visited = new Set([startNode.normId]);
-        let frontier = [];
-        if (startNode.sireNorm) frontier.push({ normId: startNode.sireNorm, rawId: startNode.sireId, role: '부(♂)' });
-        if (startNode.damNorm) frontier.push({ normId: startNode.damNorm, rawId: startNode.damId, role: '모(♀)' });
-
-        let depth = 1;
-        while (frontier.length > 0 && depth <= 15) {
-            const resolvedNodes = frontier.map(item => {
-                const found = pedigreeMap[item.normId];
-                if (found) {
-                    return { ...found, roleLabel: item.role, missing: false };
-                }
-                const meta = parseCodeMeta(item.rawId, "");
-                return {
-                    id: item.rawId,
-                    normId: item.normId,
-                    sheet: "미등록/외부",
-                    ...meta,
-                    sireId: "",
-                    sireNorm: "",
-                    damId: "",
-                    damNorm: "",
-                    childrenNorms: [],
-                    roleLabel: item.role,
-                    missing: true
-                };
-            }).sort(compareByGenThenYearAsc);
-
-            tiers.push({ depth, nodes: resolvedNodes });
-
-            const nextFrontier = [];
-            resolvedNodes.forEach(n => {
-                if (n.sireNorm && !visited.has(n.sireNorm)) {
-                    visited.add(n.sireNorm);
-                    nextFrontier.push({ normId: n.sireNorm, rawId: n.sireId, role: `${n.id}의 부(♂)` });
-                }
-                if (n.damNorm && !visited.has(n.damNorm)) {
-                    visited.add(n.damNorm);
-                    nextFrontier.push({ normId: n.damNorm, rawId: n.damId, role: `${n.id}의 모(♀)` });
-                }
-            });
-            frontier = nextFrontier;
-            depth++;
-        }
-        return tiers;
-    }
-
-    function collectAllDescendantsByTier(startNode) {
-        const tiers = [];
-        const visited = new Set([startNode.normId]);
-        let frontier = (startNode.childrenNorms || [])
-            .map(cid => pedigreeMap[cid])
-            .filter(Boolean)
-            .sort(compareByGenThenYearAsc);
-
-        let depth = 1;
-        while (frontier.length > 0 && depth <= 15) {
-            const sortedFrontier = [...frontier].sort(compareByGenThenYearAsc);
-            tiers.push({ depth, nodes: sortedFrontier });
-
-            const nextSet = new Map();
-            sortedFrontier.forEach(n => {
-                (n.childrenNorms || []).forEach(cid => {
-                    if (!visited.has(cid) && pedigreeMap[cid]) {
-                        visited.add(cid);
-                        nextSet.set(cid, pedigreeMap[cid]);
-                    }
-                });
-            });
-            frontier = Array.from(nextSet.values());
-            depth++;
-        }
-        return tiers;
-    }
-
-    // 최종누대수 개체들로부터 거슬러 올라가며 실제 종충으로 쓰인 윗세대 고유번호만 수집(타 라인 교배 포함)
-    function collectLineBroodstockTreeData(finalGenItems, currentLineName) {
-        const visited = new Set();
-        let queue = [];
-
-        finalGenItems.forEach(child => {
-            if (child.sireNorm) queue.push({ normId: child.sireNorm, rawId: child.sireId });
-            if (child.damNorm) queue.push({ normId: child.damNorm, rawId: child.damId });
-        });
-
-        const ancestorsByGen = new Map();
-        const edges = []; // { fromNormId, toNormId }
-
-        finalGenItems.forEach(child => {
-            if (child.sireNorm) edges.push({ from: child.sireNorm, to: child.normId });
-            if (child.damNorm) edges.push({ from: child.damNorm, to: child.normId });
-        });
-
-        while (queue.length > 0) {
-            const nextQueue = [];
-            queue.forEach(item => {
-                if (!item.normId || visited.has(item.normId)) return;
-                visited.add(item.normId);
-
-                const found = pedigreeMap[item.normId];
-                const node = found || {
-                    id: item.rawId,
-                    normId: item.normId,
-                    ...parseCodeMeta(item.rawId, ""),
-                    sireNorm: "",
-                    damNorm: "",
-                    missing: true
-                };
-
-                const gKey = `${node.genRank}__${node.gen}`;
-                if (!ancestorsByGen.has(gKey)) {
-                    ancestorsByGen.set(gKey, { gen: node.gen, genRank: node.genRank, list: [] });
-                }
-                ancestorsByGen.get(gKey).list.push({
-                    ...node,
-                    isCrossLine: node.line !== currentLineName
-                });
-
-                if (node.sireNorm) {
-                    edges.push({ from: node.sireNorm, to: node.normId });
-                    nextQueue.push({ normId: node.sireNorm, rawId: node.sireId });
-                }
-                if (node.damNorm) {
-                    edges.push({ from: node.damNorm, to: node.normId });
-                    nextQueue.push({ normId: node.damNorm, rawId: node.damId });
-                }
-            });
-            queue = nextQueue;
-        }
-
-        const sortedTiers = Array.from(ancestorsByGen.values())
-            .sort((a, b) => a.genRank - b.genRank)
-            .map(tier => ({
-                ...tier,
-                list: tier.list.sort(compareByGenThenYearAsc)
-            }));
-
-        return { tiers: sortedTiers, edges };
-    }
-
-    // SVG 가지 연결선 렌더링
-    function drawTreeConnectors(stageEl) {
+    // 위 -> 아래 방향 화살표 SVG 커넥터 연결
+    function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
-        const svg = stageEl.querySelector('.tree-svg-layer');
+        const svg = stageEl.querySelector('.vtree-svg');
         if (!svg) return;
 
+        const w = stageEl.scrollWidth;
+        const h = stageEl.scrollHeight;
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        svg.style.width = w + 'px';
+        svg.style.height = h + 'px';
+
         const stageRect = stageEl.getBoundingClientRect();
-        svg.setAttribute('width', stageEl.scrollWidth);
-        svg.setAttribute('height', stageEl.scrollHeight);
-        svg.style.width = stageEl.scrollWidth + 'px';
-        svg.style.height = stageEl.scrollHeight + 'px';
-
-        const nodeEls = Array.from(stageEl.querySelectorAll('.tree-node[data-norm-id]'));
-        const rectsByNorm = new Map();
+        const nodeEls = Array.from(stageEl.querySelectorAll('.vtree-node[data-node-key]'));
+        const elMap = new Map();
         nodeEls.forEach(el => {
-            const norm = el.getAttribute('data-norm-id');
-            if (!rectsByNorm.has(norm)) rectsByNorm.set(norm, []);
-            rectsByNorm.get(norm).push(el);
+            elMap.set(el.getAttribute('data-node-key'), el);
         });
 
-        const edgePairs = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
+        const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
+        let defsHtml = `
+            <defs>
+                <marker id="vArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+                <marker id="vArrowCross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+                </marker>
+            </defs>
+        `;
+
         let pathsHtml = '';
+        edges.forEach(edge => {
+            const fromEl = elMap.get(edge.from);
+            const toEl = elMap.get(edge.to);
+            if (!fromEl || !toEl) return;
 
-        edgePairs.forEach(pair => {
-            const fromEls = rectsByNorm.get(pair.from) || [];
-            const toEls = rectsByNorm.get(pair.to) || [];
+            const fRect = fromEl.getBoundingClientRect();
+            const tRect = toEl.getBoundingClientRect();
 
-            fromEls.forEach(fEl => {
-                toEls.forEach(tEl => {
-                    const fRect = fEl.getBoundingClientRect();
-                    const tRect = tEl.getBoundingClientRect();
+            const x1 = fRect.left + fRect.width / 2 - stageRect.left;
+            const y1 = fRect.bottom - stageRect.top;
+            const x2 = tRect.left + tRect.width / 2 - stageRect.left;
+            const y2 = tRect.top - stageRect.top;
 
-                    // 왼쪽에서 오른쪽으로 조상 -> 후대 흐르는 방향
-                    const x1 = fRect.right - stageRect.left;
-                    const y1 = fRect.top + fRect.height / 2 - stageRect.top;
-                    const x2 = tRect.left - stageRect.left;
-                    const y2 = tRect.top + tRect.height / 2 - stageRect.top;
-
-                    if (x2 > x1) {
-                        const midX = x1 + (x2 - x1) * 0.5;
-                        pathsHtml += `<path d="M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}" fill="none" stroke="#64748b" stroke-width="1.6" />`;
-                    }
-                });
-            });
+            if (y2 > y1 + 4) {
+                const midY = y1 + (y2 - y1) * 0.5;
+                const strokeColor = edge.cross ? '#d97706' : '#64748b';
+                const markerUrl = edge.cross ? 'url(#vArrowCross)' : 'url(#vArrow)';
+                const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2 - 2}`;
+                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.6" marker-end="${markerUrl}" />`;
+            }
         });
 
-        svg.innerHTML = pathsHtml;
+        svg.innerHTML = defsHtml + pathsHtml;
     }
 
-    function drawAllVisibleTrees() {
-        document.querySelectorAll('.tree-stage').forEach(stage => drawTreeConnectors(stage));
+    function drawAllVerticalTrees() {
+        document.querySelectorAll('.vtree-stage').forEach(stage => drawVerticalTreeArrows(stage));
     }
 
     window.addEventListener('resize', () => {
-        if (currentView === 'pedigree') drawAllVisibleTrees();
+        if (currentView === 'pedigree') drawAllVerticalTrees();
     });
 
-    function buildTreeNodeHtml(node, options = {}) {
-        const { extraClass = "", tagText = "", showCrossBadge = false } = options;
-        const yrText = node.year < 9999 ? `${node.year}년` : "연도미상";
-        const crossText = showCrossBadge && node.isCrossLine ? ` · <strong style="color:#b45309;">${node.line}라인 교차</strong>` : "";
-        const crossClass = showCrossBadge && node.isCrossLine ? " cross-line" : "";
-
+    function buildVTreeNodeCard(nodeKey, node, options = {}) {
+        const { badge = "", titleText = "", subText = "", extraClass = "", clickableNormId = "" } = options;
+        const clickAttr = clickableNormId ? `onclick="focusSinglePedigree('${clickableNormId}')"` : "";
         return `
-            <div class="tree-node ${extraClass} ${crossClass}" data-norm-id="${node.normId}" onclick="focusSinglePedigree('${node.normId}')">
-                ${tagText ? `<div class="tree-node-tag">${tagText}</div>` : ""}
-                <div class="tree-node-id">${node.id}</div>
-                <div class="tree-node-sub">
-                    ${node.gen || "-"} · ${yrText}${crossText}
-                </div>
+            <div class="vtree-node ${extraClass}" data-node-key="${nodeKey}" ${clickAttr}>
+                ${badge ? `<div class="vtree-node-badge">${badge}</div>` : ""}
+                <div class="vtree-node-title">${titleText || node.id}</div>
+                ${subText ? `<div class="vtree-node-sub">${subText}</div>` : ""}
             </div>
         `;
     }
@@ -1129,79 +972,99 @@
         const wrap = document.getElementById("pedigreeCanvasWrap");
 
         if (sortedPedigreeList.length === 0) {
-            wrap.innerHTML = `<div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 나무 트리 계통도를 표시합니다.</div>`;
+            wrap.innerHTML = `<div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 세로 트리 계통도를 표시합니다.</div>`;
             return;
         }
 
         if (pedigreeMode === 'all') {
-            renderAllPedigreeTree(wrap);
+            renderOverallVerticalPedigree(wrap);
         } else {
-            renderSinglePedigreeTree(wrap);
+            renderSingleVerticalPedigree(wrap);
         }
 
-        requestAnimationFrame(() => drawAllVisibleTrees());
+        requestAnimationFrame(() => drawAllVerticalTrees());
     }
 
-    // 엑셀 전체 계통도: 라인별로 윗세대는 종충 ID만 연결하고, 현재 최종누대수는 그룹으로 표시
-    function renderAllPedigreeTree(wrap) {
-        const lineMap = new Map();
-
+    // 엑셀 전체 계통도: 세대/단계 흐름(위 -> 아래) + 같은 세대 내 연도 빠른 순 + 라인 간 교배 화살표
+    function renderOverallVerticalPedigree(wrap) {
+        const genGroupsMap = new Map();
         sortedPedigreeList.forEach(item => {
-            const lineKey = item.line || "미지정라인";
-            if (!lineMap.has(lineKey)) {
-                lineMap.set(lineKey, []);
+            const gKey = `${item.genRank}__${item.gen}`;
+            if (!genGroupsMap.has(gKey)) {
+                genGroupsMap.set(gKey, { gen: item.gen, genRank: item.genRank, items: [] });
             }
-            lineMap.get(lineKey).push(item);
+            genGroupsMap.get(gKey).items.push(item);
         });
 
-        const sortedLines = Array.from(lineMap.keys()).sort((a, b) => a.localeCompare(b, 'ko'));
-        let html = `<div style="margin-bottom:14px;font-size:13px;color:#334155;font-weight:bold;">엑셀 전체 계통도 · 라인별 윗세대 종충 트리 연결 및 현재 최종누대수 그룹(연도 빠른 순)</div>`;
+        const sortedGenGroups = Array.from(genGroupsMap.values())
+            .sort((a, b) => a.genRank - b.genRank)
+            .map(g => ({ ...g, items: [...g.items].sort(compareByGenThenYearAsc) }));
 
-        sortedLines.forEach(lineName => {
-            const items = [...lineMap.get(lineName)].sort(compareByGenThenYearAsc);
-            const maxGenRank = Math.max(...items.map(x => x.genRank));
-            const finalGenItems = items.filter(x => x.genRank === maxGenRank).sort(compareByGenThenYearAsc);
-            const finalGenLabel = finalGenItems[0]?.gen || "";
-
-            const { tiers, edges } = collectLineBroodstockTreeData(finalGenItems, lineName);
-
-            let colsHtml = "";
-            tiers.forEach(t => {
-                colsHtml += `
-                    <div class="tree-col">
-                        <div class="tree-col-header">${t.gen} 종충 (${t.list.length})</div>
-                        ${t.list.map(u => buildTreeNodeHtml(u, { tagText: "종충", showCrossBadge: true })).join("")}
-                    </div>
-                `;
-            });
-
-            colsHtml += `
-                <div class="tree-col">
-                    <div class="tree-col-header">최종누대수 ${finalGenLabel} (${finalGenItems.length})</div>
-                    ${finalGenItems.map(n => buildTreeNodeHtml(n, { tagText: finalGenLabel })).join("")}
-                </div>
-            `;
-
-            const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
-
-            html += `
-                <div class="line-tree-card">
-                    <div class="line-tree-title">${lineName} 라인 · 현재 최종누대수: ${finalGenLabel} (${finalGenItems.length}개체)</div>
-                    <div class="tree-stage" data-edges="${safeEdgesJson}">
-                        <svg class="tree-svg-layer"></svg>
-                        <div class="tree-columns">
-                            ${colsHtml}
-                        </div>
-                    </div>
-                </div>
-            `;
+        const edges = [];
+        sortedPedigreeList.forEach(child => {
+            const toKey = `ind_${child.normId}`;
+            if (child.sireNorm && pedigreeMap[child.sireNorm]) {
+                const sireNode = pedigreeMap[child.sireNorm];
+                edges.push({
+                    from: `ind_${child.sireNorm}`,
+                    to: toKey,
+                    cross: sireNode.line !== child.line
+                });
+            }
+            if (child.damNorm && pedigreeMap[child.damNorm]) {
+                const damNode = pedigreeMap[child.damNorm];
+                edges.push({
+                    from: `ind_${child.damNorm}`,
+                    to: toKey,
+                    cross: damNode.line !== child.line
+                });
+            }
         });
 
-        wrap.innerHTML = html;
+        const bandsHtml = sortedGenGroups.map((grp, idx) => {
+            const yrRange = grp.items.filter(x => x.year < 9999).map(x => x.year);
+            const yrInfo = yrRange.length > 0 ? ` · ${Math.min(...yrRange)}~${Math.max(...yrRange)}년` : "";
+            const cards = grp.items.map(item => {
+                const yrLabel = item.year < 9999 ? `${item.year}년` : "연도미상";
+                const crossFlag = (item.sireNorm && pedigreeMap[item.sireNorm] && pedigreeMap[item.sireNorm].line !== item.line) ||
+                                  (item.damNorm && pedigreeMap[item.damNorm] && pedigreeMap[item.damNorm].line !== item.line);
+                const parentLabel = (item.sireId || item.damId)
+                    ? `${item.sireId || "-"} × ${item.damId || "-"}`
+                    : "기초/야생 개체";
+                return buildVTreeNodeCard(`ind_${item.normId}`, item, {
+                    badge: `${item.line}라인 · ${item.gen}`,
+                    titleText: item.id,
+                    subText: `${yrLabel}<br>${parentLabel}`,
+                    extraClass: crossFlag ? "cross" : "",
+                    clickableNormId: item.normId
+                });
+            }).join("");
+
+            return `
+                <div class="vtree-band">
+                    <div class="vtree-band-title">${idx + 1}. ${grp.gen} 세대 (${grp.items.length}개체${yrInfo} · 연도 빠른 순)</div>
+                    <div class="vtree-row">${cards}</div>
+                </div>
+            `;
+        }).join("");
+
+        const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
+
+        wrap.innerHTML = `
+            <div style="margin-bottom:12px;font-size:13px;color:#334155;font-weight:bold;">
+                엑셀 전체 계통도 (위→아래 세로 트리 · 노란색 테두리/화살표: 타 라인 교배 연결 · 클릭 시 특정개체 계통 이동)
+            </div>
+            <div class="vtree-stage" data-edges="${safeEdgesJson}">
+                <svg class="vtree-svg"></svg>
+                <div class="vtree-levels">
+                    ${bandsHtml}
+                </div>
+            </div>
+        `;
     }
 
-    // 특정개체전체계통도: 조상 트리 -> 기준 개체 -> 후대 트리 연결
-    function renderSinglePedigreeTree(wrap) {
+    // 특정개체전체계통도: 기준 개체의 선발 계통(조상)과 교차/후대 계통(자손)을 위 -> 아래 세로 트리로 추적
+    function renderSingleVerticalPedigree(wrap) {
         const targetNormId = document.getElementById("pedigreeTargetSelect").value;
         if (!targetNormId || !pedigreeMap[targetNormId]) {
             wrap.innerHTML = `<div class="pedigree-empty">표시할 특정 개체를 선택해주세요.</div>`;
@@ -1209,69 +1072,152 @@
         }
 
         const targetNode = pedigreeMap[targetNormId];
-        const ancestorTiers = collectAllAncestorsByTier(targetNode).reverse();
-        const descendantTiers = collectAllDescendantsByTier(targetNode);
+
+        // 1) 위로 조상 추적 (세대/연도순 정렬)
+        const ancestorNodes = [];
+        const ancVisited = new Set([targetNode.normId]);
+        let ancQueue = [];
+        if (targetNode.sireNorm) ancQueue.push({ normId: targetNode.sireNorm, rawId: targetNode.sireId, role: "부(♂)" });
+        if (targetNode.damNorm) ancQueue.push({ normId: targetNode.damNorm, rawId: targetNode.damId, role: "모(♀)" });
+
+        while (ancQueue.length > 0) {
+            const nextQ = [];
+            ancQueue.forEach(item => {
+                if (!item.normId || ancVisited.has(item.normId)) return;
+                ancVisited.add(item.normId);
+                const found = pedigreeMap[item.normId];
+                const node = found
+                    ? { ...found, roleLabel: item.role, missing: false }
+                    : { id: item.rawId, normId: item.normId, ...parseCodeMeta(item.rawId, ""), sireNorm: "", damNorm: "", roleLabel: item.role, missing: true };
+                ancestorNodes.push(node);
+                if (node.sireNorm) nextQ.push({ normId: node.sireNorm, rawId: node.sireId, role: `${node.id} 부(♂)` });
+                if (node.damNorm) nextQ.push({ normId: node.damNorm, rawId: node.damId, role: `${node.id} 모(♀)` });
+            });
+            ancQueue = nextQ;
+        }
+        ancestorNodes.sort(compareByGenThenYearAsc);
+
+        // 2) 아래로 후대/교차 후대 추적 (세대/연도순 정렬)
+        const descendantNodes = [];
+        const descVisited = new Set([targetNode.normId]);
+        let descQueue = (targetNode.childrenNorms || []).map(cid => pedigreeMap[cid]).filter(Boolean);
+
+        while (descQueue.length > 0) {
+            const nextQ = [];
+            descQueue.forEach(child => {
+                if (!child || descVisited.has(child.normId)) return;
+                descVisited.add(child.normId);
+                descendantNodes.push(child);
+                (child.childrenNorms || []).forEach(cid => {
+                    if (!descVisited.has(cid) && pedigreeMap[cid]) nextQ.push(pedigreeMap[cid]);
+                });
+            });
+            descQueue = nextQ;
+        }
+        descendantNodes.sort(compareByGenThenYearAsc);
+
+        const activePool = [...ancestorNodes, targetNode, ...descendantNodes];
+        const activeSet = new Set(activePool.map(n => n.normId));
 
         const edges = [];
-        const allRenderedNodes = [];
-
-        ancestorTiers.forEach(tier => tier.nodes.forEach(n => allRenderedNodes.push(n)));
-        allRenderedNodes.push(targetNode);
-        descendantTiers.forEach(tier => tier.nodes.forEach(n => allRenderedNodes.push(n)));
-
-        const renderedNormSet = new Set(allRenderedNodes.map(n => n.normId));
-
-        allRenderedNodes.forEach(n => {
-            if (n.sireNorm && renderedNormSet.has(n.sireNorm)) {
-                edges.push({ from: n.sireNorm, to: n.normId });
+        activePool.forEach(child => {
+            if (child.sireNorm && activeSet.has(child.sireNorm)) {
+                const p = pedigreeMap[child.sireNorm];
+                edges.push({ from: child.sireNorm, to: child.normId, cross: p && p.line !== child.line });
             }
-            if (n.damNorm && renderedNormSet.has(n.damNorm)) {
-                edges.push({ from: n.damNorm, to: n.normId });
+            if (child.damNorm && activeSet.has(child.damNorm)) {
+                const p = pedigreeMap[child.damNorm];
+                edges.push({ from: child.damNorm, to: child.normId, cross: p && p.line !== child.line });
             }
         });
 
-        let colsHtml = "";
+        const levelsHtml = [];
 
-        ancestorTiers.forEach((tier, idx) => {
-            const colTitle = idx === ancestorTiers.length - 1 ? "부모 세대" : `${ancestorTiers.length - idx}대 상위 조상`;
-            colsHtml += `
-                <div class="tree-col">
-                    <div class="tree-col-header">${colTitle} (${tier.nodes.length})</div>
-                    ${tier.nodes.map(n => {
-                        const cls = n.roleLabel && n.roleLabel.includes("♂") ? "sire" : (n.roleLabel && n.roleLabel.includes("♀") ? "dam" : "");
-                        return buildTreeNodeHtml(n, { extraClass: cls, tagText: n.roleLabel });
-                    }).join("")}
+        if (ancestorNodes.length > 0) {
+            levelsHtml.push(`
+                <div class="vtree-band">
+                    <div class="vtree-band-title">▲ 상위 선발 / 교차 조상 계통 (${ancestorNodes.length}개체 · 세대 및 연도 빠른 순)</div>
+                    <div class="vtree-row">
+                        ${ancestorNodes.map(n => {
+                            const isCross = n.line !== targetNode.line;
+                            const yr = n.year < 9999 ? `${n.year}년` : "연도미상";
+                            return buildVTreeNodeCard(n.normId, n, {
+                                badge: `${n.roleLabel || "조상"} · ${n.line}라인`,
+                                titleText: n.id,
+                                subText: `${n.gen} · ${yr}${n.missing ? " (미등록ID)" : ""}`,
+                                extraClass: isCross ? "cross" : "",
+                                clickableNormId: foundOrNorm(n.normId)
+                            });
+                        }).join("")}
+                    </div>
                 </div>
-            `;
-        });
+            `);
+        }
 
-        colsHtml += `
-            <div class="tree-col">
-                <div class="tree-col-header">선택 기준 개체</div>
-                ${buildTreeNodeHtml(targetNode, { extraClass: "selected", tagText: "기준 개체" })}
+        const tYr = targetNode.year < 9999 ? `${targetNode.year}년` : "연도미상";
+        const tParents = (targetNode.sireId || targetNode.damId) ? `${targetNode.sireId || "-"} × ${targetNode.damId || "-"}` : "기초 개체";
+        levelsHtml.push(`
+            <div class="vtree-band">
+                <div class="vtree-band-title">● 기준 개체</div>
+                <div class="vtree-row">
+                    ${buildVTreeNodeCard(targetNode.normId, targetNode, {
+                        badge: `기준 · ${targetNode.line}라인 · ${targetNode.gen}`,
+                        titleText: targetNode.id,
+                        subText: `${tYr} · ${tParents}`,
+                        extraClass: "selected",
+                        clickableNormId: targetNode.normId
+                    })}
+                </div>
             </div>
-        `;
+        `);
 
-        descendantTiers.forEach(tier => {
-            colsHtml += `
-                <div class="tree-col">
-                    <div class="tree-col-header">${tier.depth}대 하위 후대 (${tier.nodes.length})</div>
-                    ${tier.nodes.map(c => buildTreeNodeHtml(c, { tagText: `${tier.depth}대 후손` })).join("")}
+        if (descendantNodes.length > 0) {
+            levelsHtml.push(`
+                <div class="vtree-band">
+                    <div class="vtree-band-title">▼ 하위 교차 / 후대 계통 (${descendantNodes.length}개체 · 세대 및 연도 빠른 순)</div>
+                    <div class="vtree-row">
+                        ${descendantNodes.map(d => {
+                            const isCross = (d.sireNorm && pedigreeMap[d.sireNorm] && pedigreeMap[d.sireNorm].line !== d.line) ||
+                                            (d.damNorm && pedigreeMap[d.damNorm] && pedigreeMap[d.damNorm].line !== d.line);
+                            const yr = d.year < 9999 ? `${d.year}년` : "연도미상";
+                            const pair = `${d.sireId || "-"} × ${d.damId || "-"}`;
+                            return buildVTreeNodeCard(d.normId, d, {
+                                badge: `${d.line}라인 · ${d.gen}`,
+                                titleText: d.id,
+                                subText: `${yr}<br>${pair}`,
+                                extraClass: isCross ? "cross" : "",
+                                clickableNormId: d.normId
+                            });
+                        }).join("")}
+                    </div>
                 </div>
-            `;
-        });
+            `);
+        } else {
+            levelsHtml.push(`
+                <div class="vtree-band">
+                    <div class="vtree-band-title">▼ 하위 교차 / 후대 계통</div>
+                    <div class="pedigree-empty" style="padding:10px;">연결된 후대 개체가 없습니다.</div>
+                </div>
+            `);
+        }
 
         const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
 
         wrap.innerHTML = `
-            <div style="margin-bottom:14px;font-size:13px;color:#0f172a;font-weight:bold;">특정개체전체계통도 · 기준: ${targetNode.id}</div>
-            <div class="tree-stage" data-edges="${safeEdgesJson}">
-                <svg class="tree-svg-layer"></svg>
-                <div class="tree-columns">
-                    ${colsHtml}
+            <div style="margin-bottom:12px;font-size:13px;color:#0f172a;font-weight:bold;">
+                특정개체전체계통도 · 기준: ${targetNode.id} (위→아래 세로 트리)
+            </div>
+            <div class="vtree-stage" data-edges="${safeEdgesJson}">
+                <svg class="vtree-svg"></svg>
+                <div class="vtree-levels">
+                    ${levelsHtml.join("")}
                 </div>
             </div>
         `;
+    }
+
+    function foundOrNorm(normId) {
+        return pedigreeMap[normId] ? normId : "";
     }
 
     async function downloadPedigreeJpg() {
@@ -1280,7 +1226,7 @@
             alert("저장할 계통도가 없습니다.");
             return;
         }
-        drawAllVisibleTrees();
+        drawAllVerticalTrees();
         await new Promise(resolve => setTimeout(resolve, 60));
 
         const suffix = pedigreeMode === 'all'
@@ -1288,7 +1234,7 @@
             : `특정개체전체계통도-${pedigreeMap[document.getElementById("pedigreeTargetSelect").value]?.id || "개체"}`;
         const fileName = suffix.replace(/[\/\\?%*:|"<>]/g, "-");
 
-        await html2canvas(wrap, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+        await html2canvas(wrap, { scale: 2, backgroundColor: "#f8fafc" }).then(canvas => {
             const link = document.createElement("a");
             link.download = `${fileName}.jpg`;
             link.href = canvas.toDataURL("image/jpeg", 1.0);
