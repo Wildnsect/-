@@ -396,10 +396,11 @@
         .pedigree-canvas-wrap {
             --pedigree-font-scale: 1;
             --pedigree-size-scale: 1;
+            --pedigree-row-gap: 170px;
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            padding: 18px;
+            padding: calc(18px * var(--pedigree-size-scale));
             overflow-x: auto;
         }
         .pedigree-scale-outer {
@@ -407,17 +408,16 @@
             position: relative;
         }
         .pedigree-scale-inner {
-            transform-origin: top left;
             display: inline-block;
         }
         .vtree-stage {
             position: relative;
             width: max-content;
-            min-width: 820px;
-            padding: calc(16px * var(--pedigree-size-scale)) calc(24px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale)) calc(24px * var(--pedigree-size-scale));
+            min-width: calc(780px * var(--pedigree-size-scale));
+            padding: calc(16px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale)) calc(28px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale));
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
+            border-radius: calc(8px * var(--pedigree-size-scale));
             box-sizing: border-box;
         }
         .vtree-svg {
@@ -433,7 +433,7 @@
             z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: calc(150px * var(--pedigree-size-scale));
+            gap: calc(var(--pedigree-row-gap) * var(--pedigree-size-scale));
         }
         .vtree-band {
             padding: calc(4px * var(--pedigree-size-scale)) calc(8px * var(--pedigree-size-scale));
@@ -443,17 +443,17 @@
             flex-wrap: nowrap;
             justify-content: center;
             align-items: center;
-            gap: calc(18px * var(--pedigree-size-scale));
+            gap: calc(22px * var(--pedigree-size-scale));
         }
 
         /* 라인-세대 노드 카드 (라인 텍스트 제거, WD는 성별 / 그 외는 세대별 고유 색상) */
         .line-box {
             flex: 0 0 auto;
-            min-width: calc(78px * var(--pedigree-size-scale));
+            min-width: calc(84px * var(--pedigree-size-scale));
             background: #e0f2fe;
-            border: 1.5px solid #0284c7;
+            border: calc(1.5px * var(--pedigree-size-scale)) solid #0284c7;
             border-radius: calc(8px * var(--pedigree-size-scale));
-            padding: calc(6px * var(--pedigree-size-scale)) calc(11px * var(--pedigree-size-scale));
+            padding: calc(7px * var(--pedigree-size-scale)) calc(12px * var(--pedigree-size-scale));
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -463,7 +463,7 @@
             transform: translateY(-1px);
         }
         .line-box-name {
-            font-size: calc(12px * var(--pedigree-font-scale));
+            font-size: calc(12px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
             font-weight: bold;
             white-space: nowrap;
         }
@@ -518,7 +518,7 @@
             min-width: calc(130px * var(--pedigree-size-scale));
             max-width: calc(220px * var(--pedigree-size-scale));
             background: #e0f2fe;
-            border: 1.5px solid #0284c7;
+            border: calc(1.5px * var(--pedigree-size-scale)) solid #0284c7;
             border-radius: calc(8px * var(--pedigree-size-scale));
             padding: calc(7px * var(--pedigree-size-scale)) calc(10px * var(--pedigree-size-scale));
             text-align: center;
@@ -554,16 +554,16 @@
             border-color: #0284c7;
         }
         .vtree-node.selected {
-            outline: 2.5px solid #0f172a;
+            outline: calc(2.5px * var(--pedigree-size-scale)) solid #0f172a;
         }
         .vtree-node-badge {
-            font-size: calc(9.5px * var(--pedigree-font-scale));
+            font-size: calc(9.5px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
             font-weight: bold;
             color: #334155;
             margin-bottom: 2px;
         }
         .vtree-node-title {
-            font-size: calc(11.5px * var(--pedigree-font-scale));
+            font-size: calc(11.5px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
             font-weight: bold;
             color: #0f172a;
             word-break: break-all;
@@ -864,7 +864,6 @@
         renderPedigree();
     }
 
-    // 계통도 전체 크기(%) 조절 시 카드/간격/선 함께 연동
     function updatePedigreeStyle() {
         const canvasScalePct = parseInt(document.getElementById("pedigreeCanvasScale").value, 10) || 100;
         const fontSizePct = parseInt(document.getElementById("pedigreeFontSize").value, 10) || 100;
@@ -880,14 +879,6 @@
         wrap.style.fontFamily = fontFamily;
         wrap.style.setProperty("--pedigree-size-scale", sizeRatio.toFixed(2));
         wrap.style.setProperty("--pedigree-font-scale", fontRatio.toFixed(2));
-
-        const scaleOuter = wrap.querySelector(".pedigree-scale-outer");
-        const scaleInner = wrap.querySelector(".pedigree-scale-inner");
-        if (scaleOuter && scaleInner) {
-            scaleInner.style.transform = "none";
-            scaleOuter.style.width = `${scaleInner.offsetWidth}px`;
-            scaleOuter.style.height = `${scaleInner.offsetHeight}px`;
-        }
 
         drawAllVerticalTrees();
         requestAnimationFrame(() => drawAllVerticalTrees());
@@ -1061,7 +1052,6 @@
 
         sortedPedigreeList = Object.values(pedigreeMap).sort(compareByGenThenYearAsc);
 
-        // WD 외 세대별 고유 색상 인덱스 매핑
         nonWdGenColorMap = new Map();
         const nonWdGens = Array.from(new Set(
             sortedPedigreeList
@@ -1137,9 +1127,11 @@
         renderPedigree();
     }
 
-    // 연결선 겹침 방지: 각 연결선마다 고유 높이(midY)와 출발/도착 오프셋 배정
+    // 선 겹침 자동 회피 + 전체 크기(%) 연동
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
+        const wrap = document.getElementById("pedigreeCanvasWrap");
+        const sizeRatio = parseFloat(wrap?.style.getPropertyValue("--pedigree-size-scale") || "1") || 1;
         const svg = stageEl.querySelector('.vtree-svg');
         if (!svg) return;
 
@@ -1177,9 +1169,6 @@
         });
 
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
-        const validEdges = [];
-
-        // 동일 출발/도착 노드의 여러 선이 같은 x점에 겹치지 않도록 포트 분배
         const fromPorts = new Map();
         const toPorts = new Map();
         edges.forEach(edge => {
@@ -1190,6 +1179,7 @@
             toPorts.get(edge.to).push(edge.from);
         });
 
+        const rawEdges = [];
         edges.forEach(edge => {
             const f = elMap.get(edge.from);
             const t = elMap.get(edge.to);
@@ -1197,30 +1187,96 @@
 
             const fList = fromPorts.get(edge.from) || [edge.to];
             const fIdx = fList.indexOf(edge.to);
-            const fSpread = fList.length > 1 ? ((fIdx / (fList.length - 1)) - 0.5) * Math.min(24, f.width * 0.35) : 0;
+            const spreadMax = Math.min(28 * sizeRatio, f.width * 0.36);
+            const fSpread = fList.length > 1 ? ((fIdx / (fList.length - 1)) - 0.5) * spreadMax : 0;
 
             const tList = toPorts.get(edge.to) || [edge.from];
             const tIdx = tList.indexOf(edge.from);
-            const tSpread = tList.length > 1 ? ((tIdx / (tList.length - 1)) - 0.5) * Math.min(24, t.width * 0.35) : 0;
+            const tSpreadMax = Math.min(28 * sizeRatio, t.width * 0.36);
+            const tSpread = tList.length > 1 ? ((tIdx / (tList.length - 1)) - 0.5) * tSpreadMax : 0;
 
             const x1 = f.left + f.width / 2 + fSpread;
             const y1 = f.top + f.height;
             const x2 = t.left + t.width / 2 + tSpread;
-            const y2 = t.top - 6;
+            const y2 = t.top - 7 * sizeRatio;
 
-            if (y2 > y1 + 12) {
-                validEdges.push({ ...edge, x1, y1, x2, y2 });
+            if (y2 > y1 + 10 * sizeRatio) {
+                rawEdges.push({ ...edge, x1, y1, x2, y2 });
             }
         });
 
-        // 같은 세대 간격 구간 내에서 엣지마다 고유 midY 레인 할당
+        // 세대 간격(band)별로 묶고, 가로 이동이 필요한 선만 레인 높이를 배정
         const bandGroups = new Map();
-        validEdges.forEach(e => {
-            const bKey = `${Math.round(e.y1 / 50)}_${Math.round(e.y2 / 50)}`;
+        rawEdges.forEach(e => {
+            const bKey = `${Math.round(e.y1 / 60)}_${Math.round(e.y2 / 60)}`;
             if (!bandGroups.has(bKey)) bandGroups.set(bKey, []);
             bandGroups.get(bKey).push(e);
         });
 
+        let maxRequiredLaneCount = 1;
+
+        bandGroups.forEach(group => {
+            const bentEdges = group.filter(e => Math.abs(e.x2 - e.x1) >= 12 * sizeRatio);
+            const straightEdges = group.filter(e => Math.abs(e.x2 - e.x1) < 12 * sizeRatio);
+
+            // 수직 구간 X범위(min(x1,x2) ~ max(x1,x2))가 겹치는 선끼리 그래프 탐색으로 충돌 그룹 구성
+            const visited = new Set();
+            const components = [];
+
+            bentEdges.forEach((e, idx) => {
+                if (visited.has(idx)) return;
+                const comp = [];
+                const stack = [idx];
+                visited.add(idx);
+
+                while (stack.length > 0) {
+                    const currIdx = stack.pop();
+                    const curr = bentEdges[currIdx];
+                    comp.push(curr);
+
+                    const cMinX = Math.min(curr.x1, curr.x2) - 10 * sizeRatio;
+                    const cMaxX = Math.max(curr.x1, curr.x2) + 10 * sizeRatio;
+
+                    bentEdges.forEach((other, oIdx) => {
+                        if (visited.has(oIdx)) return;
+                        const oMinX = Math.min(other.x1, other.x2) - 10 * sizeRatio;
+                        const oMaxX = Math.max(other.x1, other.x2) + 10 * sizeRatio;
+                        if (Math.max(cMinX, oMinX) <= Math.min(cMaxX, oMaxX)) {
+                            visited.add(oIdx);
+                            stack.push(oIdx);
+                        }
+                    });
+                }
+                components.push(comp);
+            });
+
+            const minY = Math.min(...group.map(g => g.y1)) + 16 * sizeRatio;
+            const maxY = Math.max(...group.map(g => g.y2)) - 16 * sizeRatio;
+            const availableSpan = Math.max(36 * sizeRatio, maxY - minY);
+
+            components.forEach(comp => {
+                comp.sort((a, b) => a.x2 - b.x2);
+                const cCount = comp.length;
+                if (cCount > maxRequiredLaneCount) maxRequiredLaneCount = cCount;
+
+                const laneStep = availableSpan / (cCount + 1);
+                comp.forEach((e, idx) => {
+                    e.midY = minY + laneStep * (idx + 1);
+                });
+            });
+
+            straightEdges.forEach(e => {
+                e.midY = (e.y1 + e.y2) / 2;
+            });
+        });
+
+        // 레인 수에 따라 세대 간 세로 간격을 자동 조절
+        const dynamicRowGap = Math.max(150, 110 + maxRequiredLaneCount * 24);
+        if (wrap) {
+            wrap.style.setProperty("--pedigree-row-gap", `${dynamicRowGap}px`);
+        }
+
+        const strokeW = (1.8 * sizeRatio).toFixed(2);
         let defsHtml = `
             <defs>
                 <marker id="arrowSameLine" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -1233,24 +1289,23 @@
         `;
 
         let pathsHtml = '';
-        bandGroups.forEach(group => {
-            // 목표 x좌표 순으로 정렬해 가로선 높이(midY)를 계단식으로 분리
-            group.sort((a, b) => a.x2 - b.x2);
-            const count = group.length;
-            const minY = Math.min(...group.map(g => g.y1)) + 16;
-            const maxY = Math.max(...group.map(g => g.y2)) - 16;
-            const span = Math.max(24, maxY - minY);
-
-            group.forEach((e, i) => {
-                const midY = count === 1 ? (e.y1 + e.y2) / 2 : minY + (span * i) / (count - 1);
-                const strokeColor = e.cross ? '#be123c' : '#0f766e';
-                const markerUrl = e.cross ? 'url(#arrowCrossLine)' : 'url(#arrowSameLine)';
-                const d = `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`;
-                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linejoin="round" marker-end="${markerUrl}" />`;
-            });
+        rawEdges.forEach(e => {
+            const strokeColor = e.cross ? '#be123c' : '#0f766e';
+            const markerUrl = e.cross ? 'url(#arrowCrossLine)' : 'url(#arrowSameLine)';
+            const d = Math.abs(e.x2 - e.x1) < 12 * sizeRatio
+                ? `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`
+                : `M ${e.x1} ${e.y1} L ${e.x1} ${e.midY} L ${e.x2} ${e.midY} L ${e.x2} ${e.y2}`;
+            pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linejoin="round" marker-end="${markerUrl}" />`;
         });
 
         svg.innerHTML = defsHtml + pathsHtml;
+
+        const scaleOuter = wrap?.querySelector(".pedigree-scale-outer");
+        const scaleInner = wrap?.querySelector(".pedigree-scale-inner");
+        if (scaleOuter && scaleInner) {
+            scaleOuter.style.width = `${scaleInner.offsetWidth}px`;
+            scaleOuter.style.height = `${scaleInner.offsetHeight}px`;
+        }
     }
 
     function drawAllVerticalTrees() {
@@ -1280,7 +1335,6 @@
         updatePedigreeStyle();
     }
 
-    // 엑셀 전체 계통도: 교배 연결 기반 자동 정렬 + 세대별 고유 색상
     function renderLineProgressionOverallPedigree(wrap) {
         const cellMap = new Map();
 
@@ -1403,7 +1457,6 @@
         `;
     }
 
-    // 특정개체전체계통도
     function renderSingleVerticalPedigree(wrap) {
         const targetNormId = document.getElementById("pedigreeTargetSelect").value;
         if (!targetNormId || !pedigreeMap[targetNormId]) {
