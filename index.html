@@ -15,7 +15,7 @@
             color: #222;
         }
         .container {
-            max-width: 1180px;
+            max-width: 1280px;
             width: 100%;
             margin: 0 auto;
             background: #fff;
@@ -145,8 +145,8 @@
             font-size: 13px;
         }
         select, input[type="text"], button {
-            padding: 10px;
-            font-size: 14px;
+            padding: 9px 10px;
+            font-size: 13px;
             width: 100%;
             box-sizing: border-box;
         }
@@ -323,7 +323,7 @@
         .pedigree-subnav {
             display: flex;
             gap: 10px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
         .pedigree-sub-btn {
@@ -342,11 +342,51 @@
             color: #fff;
             border-color: #0284c7;
         }
+
+        /* 계통도 스타일(이미지 크기 · 글꼴 · 글자 크기) 조절 패널 */
+        .pedigree-style-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            background: #eef2f7;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .pedigree-style-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .pedigree-style-item label {
+            margin-bottom: 0;
+            font-size: 12px;
+            color: #1e293b;
+        }
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .range-row input[type="range"] {
+            flex: 1;
+            cursor: pointer;
+        }
+        .range-val {
+            min-width: 44px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
         .pedigree-toolbar {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         @media (max-width: 768px) {
             .pedigree-toolbar { grid-template-columns: 1fr; }
@@ -354,19 +394,26 @@
 
         /* 계통도 캔버스 */
         .pedigree-canvas-wrap {
+            --pedigree-font-scale: 1;
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            padding: 20px;
+            padding: 18px;
             overflow-x: auto;
+        }
+        .pedigree-zoom-outer {
+            display: inline-block;
+            min-width: 100%;
         }
         .vtree-stage {
             position: relative;
-            min-width: 680px;
-            padding: 18px 20px 28px 20px;
+            width: max-content;
+            min-width: 100%;
+            padding: 14px 18px 24px 18px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
+            box-sizing: border-box;
         }
         .vtree-svg {
             position: absolute;
@@ -381,10 +428,10 @@
             z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 96px;
+            gap: 112px;
         }
         .vtree-band {
-            padding: 8px 10px;
+            padding: 6px 8px;
             border-top: 1px dashed #cbd5e1;
         }
         .vtree-band:first-child {
@@ -392,27 +439,28 @@
         }
         .vtree-band-title {
             text-align: center;
-            font-size: 12.5px;
+            font-size: calc(11.5px * var(--pedigree-font-scale));
             font-weight: bold;
             color: #334155;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         .vtree-row {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             justify-content: center;
-            align-items: flex-start;
-            gap: 24px;
+            align-items: center;
+            gap: 12px;
         }
 
-        /* 라인-세대 노드 카드 (전체계통도용) */
+        /* 간결해진 라인-세대 노드 카드 */
         .line-box {
-            min-width: 165px;
-            max-width: 220px;
+            flex: 0 0 auto;
+            min-width: 92px;
+            max-width: 140px;
             background: #e6f2ff;
             border: 1.5px solid #93c5fd;
-            border-radius: 14px;
-            padding: 10px 14px;
+            border-radius: 8px;
+            padding: 6px 10px;
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -427,25 +475,21 @@
             border-color: #f59e0b;
         }
         .line-box-name {
-            font-size: 14px;
+            font-size: calc(12px * var(--pedigree-font-scale));
             font-weight: bold;
             color: #0b4a8b;
-            margin-bottom: 3px;
-        }
-        .line-box-meta {
-            font-size: 11px;
-            color: #334155;
-            line-height: 1.35;
+            white-space: nowrap;
         }
 
         /* 개체 노드 (특정개체전체계통도용) */
         .vtree-node {
-            min-width: 175px;
-            max-width: 230px;
+            flex: 0 0 auto;
+            min-width: 130px;
+            max-width: 210px;
             background: #e6f2ff;
             border: 1.5px solid #93c5fd;
-            border-radius: 12px;
-            padding: 9px 12px;
+            border-radius: 8px;
+            padding: 7px 10px;
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -459,22 +503,16 @@
             border-color: #f59e0b;
         }
         .vtree-node-badge {
-            font-size: 10px;
+            font-size: calc(9.5px * var(--pedigree-font-scale));
             font-weight: bold;
             color: #0369a1;
             margin-bottom: 2px;
         }
         .vtree-node-title {
-            font-size: 12.5px;
+            font-size: calc(11.5px * var(--pedigree-font-scale));
             font-weight: bold;
             color: #0b4a8b;
             word-break: break-all;
-        }
-        .vtree-node-sub {
-            font-size: 10.5px;
-            color: #475569;
-            margin-top: 3px;
-            line-height: 1.3;
         }
 
         .pedigree-empty {
@@ -524,7 +562,7 @@
                 padding: 0;
                 max-width: 100%;
             }
-            .top-nav, .upload-box, .input-row, .column-selector, .scale-control-bar, .btn-group, .pedigree-subnav, .pedigree-toolbar, .home-menu-grid {
+            .top-nav, .upload-box, .input-row, .column-selector, .scale-control-bar, .btn-group, .pedigree-subnav, .pedigree-style-bar, .pedigree-toolbar, .home-menu-grid {
                 display: none !important;
             }
             .label-preview-wrapper {
@@ -656,6 +694,35 @@
             <button type="button" class="pedigree-sub-btn" id="sub-single" onclick="switchPedigreeMode('single')">특정개체전체계통도</button>
         </div>
 
+        <!-- 계통도 크기 · 글꼴 · 글자 크기 조절 바 -->
+        <div class="pedigree-style-bar">
+            <div class="pedigree-style-item">
+                <label for="pedigreeCanvasScale">계통도 전체 크기(%)</label>
+                <div class="range-row">
+                    <input type="range" id="pedigreeCanvasScale" min="60" max="150" value="100" step="5" oninput="updatePedigreeStyle()">
+                    <span class="range-val" id="pedigreeCanvasScaleVal">100%</span>
+                </div>
+            </div>
+            <div class="pedigree-style-item">
+                <label for="pedigreeFontSize">글자 크기 비율(%)</label>
+                <div class="range-row">
+                    <input type="range" id="pedigreeFontSize" min="70" max="150" value="100" step="5" oninput="updatePedigreeStyle()">
+                    <span class="range-val" id="pedigreeFontSizeVal">100%</span>
+                </div>
+            </div>
+            <div class="pedigree-style-item">
+                <label for="pedigreeFontFamily">글꼴 선택</label>
+                <select id="pedigreeFontFamily" onchange="updatePedigreeStyle()">
+                    <option value="'Malgun Gothic', sans-serif">맑은 고딕 (Malgun Gothic)</option>
+                    <option value="'NanumGothic', '나눔고딕', sans-serif">나눔고딕</option>
+                    <option value="Dotum, '돋움', sans-serif">돋움</option>
+                    <option value="Batang, '바탕', serif">바탕</option>
+                    <option value="Gulim, '굴림', sans-serif">굴림</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                </select>
+            </div>
+        </div>
+
         <!-- 특정개체전체계통도 전용 검색/선택 바 -->
         <div class="pedigree-toolbar hidden" id="singleTargetToolbar">
             <div class="input-group">
@@ -730,6 +797,7 @@
         if (viewName === 'label') {
             setTimeout(applyScaleToLabels, 50);
         } else if (viewName === 'pedigree') {
+            updatePedigreeStyle();
             renderPedigree();
         }
     }
@@ -740,6 +808,26 @@
         document.getElementById('sub-single').classList.toggle('active', mode === 'single');
         document.getElementById('singleTargetToolbar').classList.toggle('hidden', mode !== 'single');
         renderPedigree();
+    }
+
+    function updatePedigreeStyle() {
+        const canvasScale = parseInt(document.getElementById("pedigreeCanvasScale").value, 10) || 100;
+        const fontSizePct = parseInt(document.getElementById("pedigreeFontSize").value, 10) || 100;
+        const fontFamily = document.getElementById("pedigreeFontFamily").value;
+
+        document.getElementById("pedigreeCanvasScaleVal").innerText = `${canvasScale}%`;
+        document.getElementById("pedigreeFontSizeVal").innerText = `${fontSizePct}%`;
+
+        const wrap = document.getElementById("pedigreeCanvasWrap");
+        wrap.style.fontFamily = fontFamily;
+        wrap.style.setProperty("--pedigree-font-scale", (fontSizePct / 100).toFixed(2));
+
+        const zoomOuter = wrap.querySelector(".pedigree-zoom-outer");
+        if (zoomOuter) {
+            zoomOuter.style.zoom = (canvasScale / 100);
+        }
+
+        requestAnimationFrame(() => drawAllVerticalTrees());
     }
 
     function normalizeId(val) {
@@ -785,17 +873,13 @@
             if (yrMatch) year = parseInt(yrMatch[0], 10);
         }
 
-        const sex = parts[3] || (str.includes("♂") ? "♂" : (str.includes("♀") ? "♀" : ""));
-        const num = parts[4] || "";
-        const size = parts[5] || "";
-
         let genRank = GENERATION_ORDER[gen] || 99;
         const customGenMatch = gen.match(/^(?:W?F)(\d+)$/);
         if (!GENERATION_ORDER[gen] && customGenMatch) {
             genRank = 2 + parseInt(customGenMatch[1], 10);
         }
 
-        return { line, gen, genRank, year, sex, num, size };
+        return { line, gen, genRank, year };
     }
 
     function compareByGenThenYearAsc(a, b) {
@@ -944,7 +1028,7 @@
         renderPedigree();
     }
 
-    // 위 -> 아래 방향 직선/꺾임 화살표 SVG 커넥터 연결
+    // 세대 사이 공간에서 엣지마다 서로 다른 y-lane을 배정해 선 겹침과 역방향 혼선을 줄임
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
         const svg = stageEl.querySelector('.vtree-svg');
@@ -966,19 +1050,10 @@
         });
 
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
-        let defsHtml = `
-            <defs>
-                <marker id="vArrow" viewBox="0 0 10 10" refX="5" refY="8.5" markerWidth="7" markerHeight="7" orient="auto">
-                    <path d="M 1.5 0 L 8.5 0 L 5 9 z" fill="#475569" />
-                </marker>
-                <marker id="vArrowCross" viewBox="0 0 10 10" refX="5" refY="8.5" markerWidth="7.5" markerHeight="7.5" orient="auto">
-                    <path d="M 1.5 0 L 8.5 0 L 5 9 z" fill="#d97706" />
-                </marker>
-            </defs>
-        `;
 
-        let pathsHtml = '';
-        edges.forEach((edge, idx) => {
+        // 유효 엣지 좌표 계산
+        const validEdges = [];
+        edges.forEach(edge => {
             const fromEl = elMap.get(edge.from);
             const toEl = elMap.get(edge.to);
             if (!fromEl || !toEl) return;
@@ -989,16 +1064,48 @@
             const x1 = fRect.left + fRect.width / 2 - stageRect.left;
             const y1 = fRect.bottom - stageRect.top;
             const x2 = tRect.left + tRect.width / 2 - stageRect.left;
-            const y2 = tRect.top - stageRect.top - 2;
+            const y2 = tRect.top - stageRect.top - 4;
 
-            if (y2 > y1 + 4) {
-                const spread = ((idx % 5) - 2) * 5;
-                const midY = y1 + (y2 - y1) * 0.5 + spread;
-                const strokeColor = edge.cross ? '#d97706' : '#475569';
-                const markerUrl = edge.cross ? 'url(#vArrowCross)' : 'url(#vArrow)';
-                const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
-                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.8" marker-end="${markerUrl}" />`;
+            if (y2 > y1 + 8) {
+                validEdges.push({ ...edge, x1, y1, x2, y2 });
             }
+        });
+
+        // 출발-도착 y 구간별로 레인 번호 분배
+        const laneCounters = new Map();
+        validEdges.forEach(e => {
+            const bandKey = `${Math.round(e.y1 / 40)}_${Math.round(e.y2 / 40)}`;
+            const idx = laneCounters.get(bandKey) || 0;
+            laneCounters.set(bandKey, idx + 1);
+            e.laneIndex = idx;
+            e.laneTotal = 1;
+        });
+        validEdges.forEach(e => {
+            const bandKey = `${Math.round(e.y1 / 40)}_${Math.round(e.y2 / 40)}`;
+            e.laneTotal = laneCounters.get(bandKey) || 1;
+        });
+
+        let defsHtml = `
+            <defs>
+                <marker id="arrowHeadGray" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569" />
+                </marker>
+                <marker id="arrowHeadAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706" />
+                </marker>
+            </defs>
+        `;
+
+        let pathsHtml = '';
+        validEdges.forEach(e => {
+            const usableSpan = Math.max(24, (e.y2 - e.y1) - 20);
+            const step = usableSpan / (e.laneTotal + 1);
+            const midY = e.y1 + 10 + step * (e.laneIndex + 1);
+
+            const strokeColor = e.cross ? '#d97706' : '#475569';
+            const markerUrl = e.cross ? 'url(#arrowHeadAmber)' : 'url(#arrowHeadGray)';
+            const d = `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`;
+            pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="1.6" stroke-linejoin="round" marker-end="${markerUrl}" />`;
         });
 
         svg.innerHTML = defsHtml + pathsHtml;
@@ -1026,13 +1133,14 @@
             renderSingleVerticalPedigree(wrap);
         }
 
+        updatePedigreeStyle();
         requestAnimationFrame(() => {
             drawAllVerticalTrees();
             setTimeout(drawAllVerticalTrees, 60);
         });
     }
 
-    // 엑셀 전체 계통도: 회색 큰 박스 없이 세대별 라인 박스들이 화살표로 직접 연결
+    // 엑셀 전체 계통도: 라인/세대 카드에서 불필요한 텍스트를 줄이고, 교배 연결 순서대로 배치해 선 꼬임을 최소화
     function renderLineProgressionOverallPedigree(wrap) {
         const cellMap = new Map();
 
@@ -1046,18 +1154,14 @@
                     line: lineKey,
                     gen: genKey,
                     genRank: item.genRank,
-                    items: [],
                     minYear: item.year,
-                    maxYear: item.year,
                     repNormId: item.normId,
-                    parentLines: new Set(),
-                    hasCrossParent: false
+                    hasCrossParent: false,
+                    parentOrderHint: []
                 });
             }
             const c = cellMap.get(cellKey);
-            c.items.push(item);
             if (item.year < c.minYear) c.minYear = item.year;
-            if (item.year > c.maxYear && item.year < 9999) c.maxYear = item.year;
         });
 
         const edgeSet = new Set();
@@ -1079,8 +1183,10 @@
                 if (cellMap.has(parentCellKey) && parentCellKey !== childCellKey) {
                     const isCross = pLine !== child.line;
                     if (isCross) {
-                        childCell.parentLines.add(pLine);
                         childCell.hasCrossParent = true;
+                        if (!childCell.parentOrderHint.includes(pLine)) {
+                            childCell.parentOrderHint.push(pLine);
+                        }
                     }
                     const eKey = `${parentCellKey}__TO__${childCellKey}`;
                     if (!edgeSet.has(eKey)) {
@@ -1091,6 +1197,7 @@
             });
         });
 
+        // 세대 순(위 -> 아래)으로 그룹화
         const genTierMap = new Map();
         Array.from(cellMap.values()).forEach(c => {
             const tKey = `${c.genRank}__${c.gen}`;
@@ -1105,33 +1212,22 @@
             .map(t => ({
                 ...t,
                 cells: [...t.cells].sort((x, y) => {
+                    if (x.hasCrossParent !== y.hasCrossParent) return x.hasCrossParent ? 1 : -1;
                     if (x.minYear !== y.minYear) return x.minYear - y.minYear;
                     return x.line.localeCompare(y.line, 'ko');
                 })
             }));
 
         const bandsHtml = sortedTiers.map((t, idx) => {
-            const cards = t.cells.map(c => {
-                const yrText = c.minYear < 9999
-                    ? (c.maxYear < 9999 && c.maxYear !== c.minYear ? `${c.minYear}~${c.maxYear}년` : `${c.minYear}년`)
-                    : "연도미상";
-                const crossNote = c.hasCrossParent && c.parentLines.size > 0
-                    ? `<br><span style="color:#b45309;font-weight:bold;">교배 유입: ${Array.from(c.parentLines).join(", ")}</span>`
-                    : "";
-
-                return `
-                    <div class="line-box ${c.hasCrossParent ? "cross" : ""}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
-                        <div class="line-box-name">${c.line} 라인 (${c.gen})</div>
-                        <div class="line-box-meta">
-                            ${c.items.length}개체 · ${yrText}${crossNote}
-                        </div>
-                    </div>
-                `;
-            }).join("");
+            const cards = t.cells.map(c => `
+                <div class="line-box ${c.hasCrossParent ? "cross" : ""}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
+                    <div class="line-box-name">${c.line} 라인 (${c.gen})</div>
+                </div>
+            `).join("");
 
             return `
                 <div class="vtree-band">
-                    <div class="vtree-band-title">${idx + 1}. ${t.gen} 세대 (${t.cells.length}개 라인 · 연도 빠른 순)</div>
+                    <div class="vtree-band-title">${idx + 1}. ${t.gen}</div>
                     <div class="vtree-row">${cards}</div>
                 </div>
             `;
@@ -1140,13 +1236,12 @@
         const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
 
         wrap.innerHTML = `
-            <div style="margin-bottom:12px;font-size:13px;color:#334155;font-weight:bold;">
-                엑셀 전체 계통도 · 세대 누대 진행(위→아래) 및 교배 화살표(회색: 동일 라인 누대, 주황색: 타 라인 교배)
-            </div>
-            <div class="vtree-stage" data-edges="${safeEdgesJson}">
-                <svg class="vtree-svg"></svg>
-                <div class="vtree-levels">
-                    ${bandsHtml}
+            <div class="pedigree-zoom-outer">
+                <div class="vtree-stage" data-edges="${safeEdgesJson}">
+                    <svg class="vtree-svg"></svg>
+                    <div class="vtree-levels">
+                        ${bandsHtml}
+                    </div>
                 </div>
             </div>
         `;
@@ -1223,17 +1318,15 @@
         if (ancestorNodes.length > 0) {
             levelsHtml.push(`
                 <div class="vtree-band">
-                    <div class="vtree-band-title">▲ 상위 조상 계통 (${ancestorNodes.length}개체 · 세대 및 연도 빠른 순)</div>
+                    <div class="vtree-band-title">상위 계통</div>
                     <div class="vtree-row">
                         ${ancestorNodes.map(n => {
                             const isCross = n.line !== targetNode.line;
-                            const yr = n.year < 9999 ? `${n.year}년` : "연도미상";
                             const clickId = pedigreeMap[n.normId] ? n.normId : "";
                             return `
                                 <div class="vtree-node ${isCross ? "cross" : ""}" data-node-key="${n.normId}" ${clickId ? `onclick="focusSinglePedigree('${clickId}')"` : ""}>
-                                    <div class="vtree-node-badge">${n.roleLabel || "조상"} · ${n.line}라인</div>
+                                    <div class="vtree-node-badge">${n.roleLabel || "조상"} · ${n.line}</div>
                                     <div class="vtree-node-title">${n.id}</div>
-                                    <div class="vtree-node-sub">${n.gen} · ${yr}${n.missing ? " (미등록ID)" : ""}</div>
                                 </div>
                             `;
                         }).join("")}
@@ -1242,16 +1335,13 @@
             `);
         }
 
-        const tYr = targetNode.year < 9999 ? `${targetNode.year}년` : "연도미상";
-        const tParents = (targetNode.sireId || targetNode.damId) ? `${targetNode.sireId || "-"} × ${targetNode.damId || "-"}` : "기초 개체";
         levelsHtml.push(`
             <div class="vtree-band">
-                <div class="vtree-band-title">● 기준 개체</div>
+                <div class="vtree-band-title">기준 개체</div>
                 <div class="vtree-row">
                     <div class="vtree-node selected" data-node-key="${targetNode.normId}">
-                        <div class="vtree-node-badge">기준 · ${targetNode.line}라인 · ${targetNode.gen}</div>
+                        <div class="vtree-node-badge">기준 · ${targetNode.line} · ${targetNode.gen}</div>
                         <div class="vtree-node-title">${targetNode.id}</div>
-                        <div class="vtree-node-sub">${tYr} · ${tParents}</div>
                     </div>
                 </div>
             </div>
@@ -1260,29 +1350,19 @@
         if (descendantNodes.length > 0) {
             levelsHtml.push(`
                 <div class="vtree-band">
-                    <div class="vtree-band-title">▼ 하위 후대 계통 (${descendantNodes.length}개체 · 세대 및 연도 빠른 순)</div>
+                    <div class="vtree-band-title">하위 계통</div>
                     <div class="vtree-row">
                         ${descendantNodes.map(d => {
                             const isCross = (d.sireNorm && pedigreeMap[d.sireNorm] && pedigreeMap[d.sireNorm].line !== d.line) ||
                                             (d.damNorm && pedigreeMap[d.damNorm] && pedigreeMap[d.damNorm].line !== d.line);
-                            const yr = d.year < 9999 ? `${d.year}년` : "연도미상";
-                            const pair = `${d.sireId || "-"} × ${d.damId || "-"}`;
                             return `
                                 <div class="vtree-node ${isCross ? "cross" : ""}" data-node-key="${d.normId}" onclick="focusSinglePedigree('${d.normId}')">
-                                    <div class="vtree-node-badge">${d.line}라인 · ${d.gen}</div>
+                                    <div class="vtree-node-badge">${d.line} · ${d.gen}</div>
                                     <div class="vtree-node-title">${d.id}</div>
-                                    <div class="vtree-node-sub">${yr}<br>${pair}</div>
                                 </div>
                             `;
                         }).join("")}
                     </div>
-                </div>
-            `);
-        } else {
-            levelsHtml.push(`
-                <div class="vtree-band">
-                    <div class="vtree-band-title">▼ 하위 후대 계통</div>
-                    <div class="pedigree-empty" style="padding:10px;">연결된 후대 개체가 없습니다.</div>
                 </div>
             `);
         }
@@ -1290,13 +1370,12 @@
         const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
 
         wrap.innerHTML = `
-            <div style="margin-bottom:12px;font-size:13px;color:#0f172a;font-weight:bold;">
-                특정개체전체계통도 · 기준: ${targetNode.id} (위→아래 세로 트리)
-            </div>
-            <div class="vtree-stage" data-edges="${safeEdgesJson}">
-                <svg class="vtree-svg"></svg>
-                <div class="vtree-levels">
-                    ${levelsHtml.join("")}
+            <div class="pedigree-zoom-outer">
+                <div class="vtree-stage" data-edges="${safeEdgesJson}">
+                    <svg class="vtree-svg"></svg>
+                    <div class="vtree-levels">
+                        ${levelsHtml.join("")}
+                    </div>
                 </div>
             </div>
         `;
