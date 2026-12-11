@@ -2,49 +2,123 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>데이터 라벨기</title>
+    <title>데이터 라벨기 &amp; 계통도 뷰어</title>
     <!-- 엑셀 파싱을 위한 SheetJS 라이브러리 -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- 라벨을 JPG 이미지로 저장하기 위한 html2canvas 라이브러리 -->
+    <!-- 라벨 및 계통도 이미지 저장을 위한 html2canvas 라이브러리 -->
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
         body {
             font-family: 'Malgun Gothic', sans-serif;
             margin: 20px;
             background-color: #f4f6f9;
+            color: #222;
         }
         .container {
-            max-width: 950px;
+            max-width: 1080px;
             width: 100%;
             margin: 0 auto;
             background: #fff;
             padding: 25px;
             border-radius: 8px;
             box-sizing: border-box;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
         }
-        h2 { margin-top: 0; color: #333; font-size: 22px; }
-        
+
+        /* 상단 네비게이션 바 */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .top-nav h2 {
+            margin: 0;
+            color: #222;
+            font-size: 22px;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-tab-btn {
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 5px;
+            cursor: pointer;
+            width: auto;
+        }
+        .nav-tab-btn.active {
+            background: #1e293b;
+            color: #fff;
+            border-color: #1e293b;
+        }
+
+        /* 시작 화면 메뉴 카드 */
+        .home-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+        .menu-card {
+            border: 2px solid #dbe2ea;
+            border-radius: 8px;
+            padding: 24px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .menu-card:hover {
+            transform: translateY(-2px);
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+        .menu-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+        .menu-card p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
         /* 📂 엑셀 업로드 박스 */
         .upload-box {
             background: #e8f4fd;
             border: 2px dashed #3498db;
-            padding: 20px;
+            padding: 18px;
             border-radius: 6px;
             margin-bottom: 20px;
             text-align: center;
-            cursor: pointer;
         }
         .upload-box label {
             color: #2980b9;
             font-size: 15px;
             cursor: pointer;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             font-weight: bold;
         }
         .upload-box input {
             font-size: 14px;
+        }
+        .file-status {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #334155;
         }
 
         /* 입력 영역 반응형 그리드 */
@@ -70,7 +144,7 @@
             color: #444;
             font-size: 13px;
         }
-        select, button {
+        select, input[type="text"], button {
             padding: 10px;
             font-size: 14px;
             width: 100%;
@@ -105,7 +179,7 @@
 
         .id-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
             gap: 6px;
         }
         .id-grid label {
@@ -117,7 +191,7 @@
             margin-bottom: 0;
             cursor: pointer;
         }
-        
+
         /* 개별 열 체크박스 영역 */
         .column-selector {
             background: #f8f9fa;
@@ -147,7 +221,7 @@
             width: auto;
         }
 
-        /* 라벨 크기 비율(%) 전용 제어바 영역 */
+        /* 💡 라벨 크기 비율(%) 전용 제어바 영역 */
         .scale-control-bar {
             background: #eef2f7;
             border: 1px solid #d0d7de;
@@ -157,6 +231,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 15px;
         }
         .scale-control-bar label {
@@ -244,10 +319,158 @@
             font-weight: bold;
         }
 
+        /* 계통도 서브 메뉴 및 툴바 */
+        .pedigree-subnav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .pedigree-sub-btn {
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #94a3b8;
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 5px;
+            cursor: pointer;
+            width: auto;
+        }
+        .pedigree-sub-btn.active {
+            background: #0284c7;
+            color: #fff;
+            border-color: #0284c7;
+        }
+        .pedigree-toolbar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .pedigree-toolbar { grid-template-columns: 1fr; }
+        }
+        .pedigree-canvas-wrap {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        /* 라인 블록 스타일 */
+        .line-section {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        .line-section:last-child {
+            margin-bottom: 0;
+        }
+        .line-section-header {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .upper-gen-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #475569;
+        }
+        .broodstock-chip {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #f1f5f9;
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .broodstock-chip.cross-line {
+            background: #fef3c7;
+            border-color: #d97706;
+            color: #78350f;
+        }
+        .broodstock-chip:hover {
+            background: #e0f2fe;
+            border-color: #0284c7;
+        }
+
+        .pedigree-tier {
+            margin-bottom: 20px;
+        }
+        .pedigree-tier:last-child {
+            margin-bottom: 0;
+        }
+        .pedigree-tier-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .pedigree-nodes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: stretch;
+        }
+        .pedigree-node {
+            min-width: 215px;
+            max-width: 265px;
+            background: #fff;
+            border: 2px solid #64748b;
+            border-radius: 6px;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .pedigree-node.selected {
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+        .pedigree-node.sire {
+            border-left: 5px solid #2563eb;
+        }
+        .pedigree-node.dam {
+            border-left: 5px solid #db2777;
+        }
+        .pedigree-node-id {
+            font-weight: bold;
+            font-size: 13px;
+            color: #0f172a;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .pedigree-node-meta {
+            color: #475569;
+            line-height: 1.4;
+        }
+        .pedigree-empty {
+            padding: 28px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
         /* 버튼 그룹 영역 스타일 */
         .btn-group {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
             gap: 10px;
             margin-top: 20px;
         }
@@ -264,33 +487,42 @@
         }
         .print-btn { background-color: #28a745; }
         .print-btn:hover { background-color: #218838; }
-        
+
         .jpg-btn { background-color: #007bff; }
         .jpg-btn:hover { background-color: #0056b3; }
 
+        .hidden {
+            display: none !important;
+        }
+
         /* 인쇄 최적화 설정 */
         @media print {
-            body * {
-                visibility: hidden;
+            body {
+                margin: 0;
+                background: #fff;
             }
-            .label-preview-wrapper, .label-preview-wrapper * {
-                visibility: visible;
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .top-nav, .upload-box, .input-row, .column-selector, .scale-control-bar, .btn-group, .pedigree-subnav, .pedigree-toolbar, .home-menu-grid {
+                display: none !important;
             }
             .label-preview-wrapper {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
                 display: flex;
                 flex-wrap: wrap;
                 align-items: flex-start;
                 gap: 15px;
+                margin: 0;
             }
             .label-box {
                 border: 2px solid #000;
             }
-            .scale-control-bar, .btn-group, .container > div:not(.label-preview-wrapper), h2, .upload-box {
-                display: none;
+            .pedigree-canvas-wrap {
+                border: none;
+                padding: 0;
+                background: #fff;
             }
         }
     </style>
@@ -298,97 +530,683 @@
 <body>
 
 <div class="container">
-    <h2>데이터 라벨기</h2>
-    
-    <!-- 📂 엑셀 파일 업로드 영역 -->
+    <!-- 상단 모드 전환 내비게이션 -->
+    <div class="top-nav">
+        <h2 id="pageTitle">Wildnsect 데이터 관리</h2>
+        <div class="nav-tabs">
+            <button type="button" class="nav-tab-btn active" id="tab-home" onclick="switchView('home')">시작 화면</button>
+            <button type="button" class="nav-tab-btn" id="tab-label" onclick="switchView('label')">데이터 라벨기</button>
+            <button type="button" class="nav-tab-btn" id="tab-pedigree" onclick="switchView('pedigree')">계통도 뷰어</button>
+        </div>
+    </div>
+
+    <!-- 📂 공통 엑셀 파일 업로드 영역 -->
     <div class="upload-box">
-        <label for="excelFile">📂 원본 파일(.xlsx) 업로드</label>
+        <label for="excelFile">📂 원본 파일(.xlsx) 업로드 (라벨기 · 계통도 공용)</label>
         <input type="file" id="excelFile" accept=".xlsx, .xls" onchange="handleExcelFile(event)">
+        <div class="file-status" id="fileStatusText">업로드된 파일 없음 · WD / WF0 (A열 개체ID) 및 WF1 등 세대 시트 (A열 개체ID, D열 부ID, E열 모ID) 자동 인식</div>
     </div>
-    
-    <div class="input-row">
-        <!-- 1단계: B열 고유번호 선택 (다중 선택 기능) -->
-        <div class="input-group">
-            <label>1단계: B열 고유 번호(ID) 선택 (다중 선택 가능)</label>
-            <div class="id-control-btns">
-                <button type="button" onclick="selectAllIds(true)">전체 선택</button>
-                <button type="button" onclick="selectAllIds(false)">전체 해제</button>
+
+    <!-- 1. 시작 화면 -->
+    <div id="view-home">
+        <div class="home-menu-grid">
+            <div class="menu-card" onclick="switchView('label')">
+                <h3>🏷️ 데이터 라벨기</h3>
+                <p>WF1 시트 기준으로 개체 고유번호를 다중 선택하고, 병 그룹 합치기·단위 밀착·크기 비율(%) 조절 후 인쇄 및 JPG 일괄 저장을 진행합니다.</p>
             </div>
-            <div class="id-multi-select-box" id="idMultiSelectContainer">
-                엑셀 파일을 업로드하면 ID 목록이 표시됩니다.
-            </div>
-        </div>
-
-        <!-- 라벨 상단 종 선택 -->
-        <div class="input-group">
-            <label for="speciesSelect">라벨 상단 종(Species) 선택</label>
-            <select id="speciesSelect" onchange="updateAllLabels()">
-                <option value="왕사슴벌레">왕사슴벌레</option>
-                <option value="넓적사슴벌레">넓적사슴벌레</option>
-                <option value="참사슴벌레">참사슴벌레</option>
-                <option value="톱사슴벌레">톱사슴벌레</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="column-selector">
-        <label>2단계: WF1 시트 1행(헤더) 기준 개별 열 항목 선택 (체크박스)</label>
-        <div class="checkbox-grid" id="checkboxContainer">
-            엑셀 파일을 업로드하면 WF1 시트의 열 항목들이 자동으로 생성됩니다.
-        </div>
-    </div>
-
-    <!-- 라벨 크기 비율(%) 조절 제어바 -->
-    <div class="scale-control-bar">
-        <label for="scaleRange">📏 라벨 출력 크기 비율(%) 조절:</label>
-        <div class="scale-inputs">
-            <input type="range" id="scaleRange" min="50" max="150" value="100" step="5" oninput="syncScale(this.value)">
-            <input type="number" id="scaleNumber" min="50" max="150" value="100" step="5" onchange="syncScale(this.value)">
-            <span>%</span>
-        </div>
-    </div>
-
-    <!-- 라벨 미리보기 및 출력 영역 -->
-    <div class="label-preview-wrapper" id="labelPreviewWrapper">
-        <div class="label-box-outer">
-            <div class="label-box">
-                <div class="label-header">
-                    <span>왕사슴벌레</span>
-                    <span>ID: -</span>
-                </div>
-                <div class="label-body">
-                    엑셀 파일을 업로드하고 고유번호를 선택해주세요.
-                </div>
-                <div class="label-footer">
-                    Wildnsect 지조
-                </div>
+            <div class="menu-card" onclick="switchView('pedigree')">
+                <h3>🌿 계통도 뷰어</h3>
+                <p><strong>엑셀 전체 계통도</strong>와 <strong>특정개체전체계통도</strong>를 지원합니다. 같은 세대 내 연도가 빠른 순으로 정렬되며, 윗세대는 라인 종충 ID만 요약하고 최종누대수를 그룹으로 표시합니다.</p>
             </div>
         </div>
     </div>
 
-    <!-- 하단 버튼 그룹 -->
-    <div class="btn-group">
-        <button class="action-btn print-btn" onclick="window.print()">라벨 인쇄하기</button>
-        <button class="action-btn jpg-btn" onclick="downloadAllLabelsJpg()">JPG 파일 저장</button>
+    <!-- 2. 데이터 라벨기 화면 -->
+    <div id="view-label" class="hidden">
+        <div class="input-row">
+            <!-- 1단계: B열 고유번호 선택 (다중 선택 기능) -->
+            <div class="input-group">
+                <label>1단계: B열 고유 번호(ID) 선택 (다중 선택 가능)</label>
+                <div class="id-control-btns">
+                    <button type="button" onclick="selectAllIds(true)">전체 선택</button>
+                    <button type="button" onclick="selectAllIds(false)">전체 해제</button>
+                </div>
+                <div class="id-multi-select-box" id="idMultiSelectContainer">
+                    엑셀 파일을 업로드하면 ID 목록이 표시됩니다.
+                </div>
+            </div>
+
+            <!-- 라벨 상단 종 선택 -->
+            <div class="input-group">
+                <label for="speciesSelect">라벨 상단 종(Species) 선택</label>
+                <select id="speciesSelect" onchange="updateAllLabels()">
+                    <option value="왕사슴벌레">왕사슴벌레</option>
+                    <option value="넓적사슴벌레">넓적사슴벌레</option>
+                    <option value="참사슴벌레">참사슴벌레</option>
+                    <option value="톱사슴벌레">톱사슴벌레</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="column-selector">
+            <label>2단계: WF1 시트 1행(헤더) 기준 개별 열 항목 선택 (체크박스)</label>
+            <div class="checkbox-grid" id="checkboxContainer">
+                엑셀 파일을 업로드하면 WF1 시트의 열 항목들이 자동으로 생성됩니다.
+            </div>
+        </div>
+
+        <!-- 라벨 크기 비율(%) 조절 제어바 -->
+        <div class="scale-control-bar">
+            <label for="scaleRange">📏 라벨 출력 크기 비율(%) 조절:</label>
+            <div class="scale-inputs">
+                <input type="range" id="scaleRange" min="50" max="150" value="100" step="5" oninput="syncScale(this.value)">
+                <input type="number" id="scaleNumber" min="50" max="150" value="100" step="5" onchange="syncScale(this.value)">
+                <span>%</span>
+            </div>
+        </div>
+
+        <!-- 라벨 미리보기 및 출력 영역 -->
+        <div class="label-preview-wrapper" id="labelPreviewWrapper">
+            <div class="label-box-outer">
+                <div class="label-box">
+                    <div class="label-header">
+                        <span>왕사슴벌레</span>
+                        <span>ID: -</span>
+                    </div>
+                    <div class="label-body">
+                        엑셀 파일을 업로드하고 고유번호를 선택해주세요.
+                    </div>
+                    <div class="label-footer">
+                        Wildnsect 지조
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 버튼 그룹 -->
+        <div class="btn-group">
+            <button class="action-btn print-btn" onclick="window.print()">라벨 인쇄하기</button>
+            <button class="action-btn jpg-btn" onclick="downloadAllLabelsJpg()">JPG 파일 저장</button>
+        </div>
+    </div>
+
+    <!-- 3. 계통도 뷰어 화면 -->
+    <div id="view-pedigree" class="hidden">
+        <!-- 계통도 하위 메뉴 선택 -->
+        <div class="pedigree-subnav">
+            <button type="button" class="pedigree-sub-btn active" id="sub-all" onclick="switchPedigreeMode('all')">엑셀 전체 계통도</button>
+            <button type="button" class="pedigree-sub-btn" id="sub-single" onclick="switchPedigreeMode('single')">특정개체전체계통도</button>
+        </div>
+
+        <!-- 특정개체전체계통도 전용 검색/선택 바 -->
+        <div class="pedigree-toolbar hidden" id="singleTargetToolbar">
+            <div class="input-group">
+                <label for="pedigreeSearch">특정 개체 고유번호 검색</label>
+                <input type="text" id="pedigreeSearch" placeholder="예: A-WD-2025-♀-00-37mm 또는 WF1" oninput="filterPedigreeSelect()">
+            </div>
+            <div class="input-group">
+                <label for="pedigreeTargetSelect">기준 개체 선택 (같은 세대 내 연도 빠른 순 정렬)</label>
+                <select id="pedigreeTargetSelect" onchange="renderPedigree()">
+                    <option value="">엑셀 파일을 업로드해주세요.</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="pedigree-canvas-wrap" id="pedigreeCanvasWrap">
+            <div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 계통도를 표시합니다.</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="action-btn print-btn" onclick="window.print()">계통도 인쇄하기</button>
+            <button class="action-btn jpg-btn" onclick="downloadPedigreeJpg()">계통도 JPG 저장</button>
+        </div>
     </div>
 </div>
 
 <script>
+    let currentView = 'home';
+    let pedigreeMode = 'all'; // 'all' | 'single'
+
+    // 라벨기 상태 (WF1 시트 기준)
     let rawSheetData = [];
     let headers = [];
     let dataMap = {};
     let idList = [];
     let currentScale = 100;
 
+    // 계통도 상태 (전체 세대 시트 기준)
+    let pedigreeMap = {};
+    let sortedPedigreeList = [];
+
+    const GENERATION_ORDER = {
+        'WD': 1,
+        'WF0': 2,
+        'F0': 2,
+        'WF1': 3,
+        'F1': 3,
+        'WF2': 4,
+        'F2': 4,
+        'WF3': 5,
+        'F3': 5
+    };
+
+    function switchView(viewName) {
+        currentView = viewName;
+        document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+        document.getElementById('view-label').classList.toggle('hidden', viewName !== 'label');
+        document.getElementById('view-pedigree').classList.toggle('hidden', viewName !== 'pedigree');
+
+        document.getElementById('tab-home').classList.toggle('active', viewName === 'home');
+        document.getElementById('tab-label').classList.toggle('active', viewName === 'label');
+        document.getElementById('tab-pedigree').classList.toggle('active', viewName === 'pedigree');
+
+        const titleMap = {
+            'home': 'Wildnsect 데이터 관리',
+            'label': '데이터 라벨기',
+            'pedigree': '계통도 뷰어'
+        };
+        document.getElementById('pageTitle').innerText = titleMap[viewName] || 'Wildnsect 데이터 관리';
+
+        if (viewName === 'label') {
+            setTimeout(applyScaleToLabels, 50);
+        } else if (viewName === 'pedigree') {
+            renderPedigree();
+        }
+    }
+
+    function switchPedigreeMode(mode) {
+        pedigreeMode = mode;
+        document.getElementById('sub-all').classList.toggle('active', mode === 'all');
+        document.getElementById('sub-single').classList.toggle('active', mode === 'single');
+        document.getElementById('singleTargetToolbar').classList.toggle('hidden', mode !== 'single');
+        renderPedigree();
+    }
+
+    function normalizeId(val) {
+        if (val === undefined || val === null) return "";
+        return String(val).replace(/\s+/g, "").trim().toUpperCase();
+    }
+
+    // 고유번호 구성: 라인-세대-채집연도 또는 출생(누대)연도-번호-암수-체장mm
+    function parseCodeMeta(rawId, fallbackSheet) {
+        const str = String(rawId || "").trim();
+        const parts = str.split("-");
+        const line = parts[0] || "미지정라인";
+        const genFromCode = parts[1] ? parts[1].toUpperCase() : "";
+        const sheetUpper = String(fallbackSheet || "").trim().toUpperCase();
+        const gen = genFromCode || sheetUpper;
+
+        let year = 9999;
+        if (parts[2] && /^\d{4}$/.test(parts[2])) {
+            year = parseInt(parts[2], 10);
+        } else {
+            const yrMatch = str.match(/\b(19|20)\d{2}\b/);
+            if (yrMatch) year = parseInt(yrMatch[0], 10);
+        }
+
+        const sex = parts[3] || (str.includes("♂") ? "♂" : (str.includes("♀") ? "♀" : ""));
+        const num = parts[4] || "";
+        const size = parts[5] || "";
+
+        let genRank = GENERATION_ORDER[gen] || 99;
+        const customGenMatch = gen.match(/^(?:W?F)(\d+)$/);
+        if (!GENERATION_ORDER[gen] && customGenMatch) {
+            genRank = 2 + parseInt(customGenMatch[1], 10);
+        }
+
+        return { line, gen, genRank, year, sex, num, size };
+    }
+
+    // 세대 순 -> 같은 세대수 내 연도 빠른 순(오름차순)
+    function compareByGenThenYearAsc(a, b) {
+        if (a.genRank !== b.genRank) return a.genRank - b.genRank;
+        if (a.gen !== b.gen) return a.gen.localeCompare(b.gen, 'ko');
+        if (a.year !== b.year) return a.year - b.year;
+        return a.id.localeCompare(b.id, 'ko');
+    }
+
+    function handleExcelFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: true, raw: false });
+
+            buildPedigreeFromWorkbook(workbook);
+            loadWf1ForLabels(workbook);
+
+            document.getElementById("fileStatusText").innerText =
+                `로드 완료: ${file.name} (총 ${workbook.SheetNames.length}개 시트 · 계통 개체 ${sortedPedigreeList.length}개 · WF1 라벨 개체 ${idList.length}개)`;
+
+            if (currentView === 'pedigree') {
+                renderPedigree();
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function buildPedigreeFromWorkbook(workbook) {
+        pedigreeMap = {};
+        const rawEntries = [];
+
+        workbook.SheetNames.forEach(sheetName => {
+            const sheetUpper = sheetName.trim().toUpperCase();
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "", raw: false });
+            if (!rows || rows.length === 0) return;
+
+            const isWildSheet = (sheetUpper === "WD" || sheetUpper === "WF0" || sheetUpper === "F0");
+            const startRowIdx = (rows[0] && String(rows[0][0] || "").includes("고유")) ? 1 : 0;
+
+            for (let r = startRowIdx; r < rows.length; r++) {
+                const row = rows[r];
+                if (!row) continue;
+
+                const rawId = row[0] ? String(row[0]).trim() : "";
+                if (!rawId || rawId.length < 2) continue;
+
+                const normId = normalizeId(rawId);
+                if (!normId || normId.includes("고유번호")) continue;
+
+                // WD, WF0은 A열 개체 고유번호만 존재; WF1 등 그 외 세대 시트는 A열 개체, D열(3) 부, E열(4) 모
+                const rawSire = isWildSheet ? "" : (row[3] ? String(row[3]).trim() : "");
+                const rawDam = isWildSheet ? "" : (row[4] ? String(row[4]).trim() : "");
+
+                const meta = parseCodeMeta(rawId, sheetName);
+
+                rawEntries.push({
+                    id: rawId,
+                    normId,
+                    sheet: sheetName,
+                    ...meta,
+                    sireId: rawSire && rawSire !== "-" ? rawSire : "",
+                    sireNorm: rawSire && rawSire !== "-" ? normalizeId(rawSire) : "",
+                    damId: rawDam && rawDam !== "-" ? rawDam : "",
+                    damNorm: rawDam && rawDam !== "-" ? normalizeId(rawDam) : "",
+                    childrenNorms: []
+                });
+            }
+        });
+
+        rawEntries.forEach(entry => {
+            if (!pedigreeMap[entry.normId]) {
+                pedigreeMap[entry.normId] = entry;
+            }
+        });
+
+        Object.values(pedigreeMap).forEach(node => {
+            if (node.sireNorm && pedigreeMap[node.sireNorm]) {
+                if (!pedigreeMap[node.sireNorm].childrenNorms.includes(node.normId)) {
+                    pedigreeMap[node.sireNorm].childrenNorms.push(node.normId);
+                }
+            }
+            if (node.damNorm && pedigreeMap[node.damNorm]) {
+                if (!pedigreeMap[node.damNorm].childrenNorms.includes(node.normId)) {
+                    pedigreeMap[node.damNorm].childrenNorms.push(node.normId);
+                }
+            }
+        });
+
+        sortedPedigreeList = Object.values(pedigreeMap).sort(compareByGenThenYearAsc);
+        populatePedigreeSelect();
+    }
+
+    function populatePedigreeSelect(filteredList = sortedPedigreeList) {
+        const select = document.getElementById("pedigreeTargetSelect");
+        const prevVal = select.value;
+        select.innerHTML = "";
+
+        if (!filteredList || filteredList.length === 0) {
+            select.innerHTML = `<option value="">일치하는 개체가 없습니다.</option>`;
+            return;
+        }
+
+        filteredList.forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item.normId;
+            const yrLabel = item.year < 9999 ? `${item.year}년` : "연도미상";
+            opt.textContent = `[${item.line}라인 · ${item.gen} · ${yrLabel}] ${item.id}`;
+            select.appendChild(opt);
+        });
+
+        if (prevVal && filteredList.some(x => x.normId === prevVal)) {
+            select.value = prevVal;
+        } else {
+            select.selectedIndex = 0;
+        }
+    }
+
+    function filterPedigreeSelect() {
+        const q = document.getElementById("pedigreeSearch").value.trim().toLowerCase();
+        if (!q) {
+            populatePedigreeSelect(sortedPedigreeList);
+            renderPedigree();
+            return;
+        }
+        const matched = sortedPedigreeList.filter(item =>
+            item.id.toLowerCase().includes(q) ||
+            item.line.toLowerCase().includes(q) ||
+            item.gen.toLowerCase().includes(q) ||
+            String(item.year).includes(q)
+        );
+        populatePedigreeSelect(matched);
+        renderPedigree();
+    }
+
+    function collectAllAncestorsByTier(startNode) {
+        const tiers = [];
+        const visited = new Set([startNode.normId]);
+        let frontier = [];
+        if (startNode.sireNorm) frontier.push({ normId: startNode.sireNorm, rawId: startNode.sireId, role: '부(♂)' });
+        if (startNode.damNorm) frontier.push({ normId: startNode.damNorm, rawId: startNode.damId, role: '모(♀)' });
+
+        let depth = 1;
+        while (frontier.length > 0 && depth <= 15) {
+            const resolvedNodes = frontier.map(item => {
+                const found = pedigreeMap[item.normId];
+                if (found) {
+                    return { ...found, roleLabel: item.role, missing: false };
+                }
+                const meta = parseCodeMeta(item.rawId, "");
+                return {
+                    id: item.rawId,
+                    normId: item.normId,
+                    sheet: "미등록/외부",
+                    ...meta,
+                    sireId: "",
+                    damId: "",
+                    childrenNorms: [],
+                    roleLabel: item.role,
+                    missing: true
+                };
+            }).sort(compareByGenThenYearAsc);
+
+            tiers.push({ depth, nodes: resolvedNodes });
+
+            const nextFrontier = [];
+            resolvedNodes.forEach(n => {
+                if (n.sireNorm && !visited.has(n.sireNorm)) {
+                    visited.add(n.sireNorm);
+                    nextFrontier.push({ normId: n.sireNorm, rawId: n.sireId, role: `${n.id}의 부(♂)` });
+                }
+                if (n.damNorm && !visited.has(n.damNorm)) {
+                    visited.add(n.damNorm);
+                    nextFrontier.push({ normId: n.damNorm, rawId: n.damId, role: `${n.id}의 모(♀)` });
+                }
+            });
+            frontier = nextFrontier;
+            depth++;
+        }
+        return tiers;
+    }
+
+    function collectAllDescendantsByTier(startNode) {
+        const tiers = [];
+        const visited = new Set([startNode.normId]);
+        let frontier = (startNode.childrenNorms || [])
+            .map(cid => pedigreeMap[cid])
+            .filter(Boolean)
+            .sort(compareByGenThenYearAsc);
+
+        let depth = 1;
+        while (frontier.length > 0 && depth <= 15) {
+            const sortedFrontier = [...frontier].sort(compareByGenThenYearAsc);
+            tiers.push({ depth, nodes: sortedFrontier });
+
+            const nextSet = new Map();
+            sortedFrontier.forEach(n => {
+                (n.childrenNorms || []).forEach(cid => {
+                    if (!visited.has(cid) && pedigreeMap[cid]) {
+                        visited.add(cid);
+                        nextSet.set(cid, pedigreeMap[cid]);
+                    }
+                });
+            });
+            frontier = Array.from(nextSet.values());
+            depth++;
+        }
+        return tiers;
+    }
+
+    function renderPedigreeNodeCard(node, extraClass = "", roleText = "") {
+        const yrText = node.year < 9999 ? `${node.year}년` : "연도미상";
+        const parentInfo = (node.sireId || node.damId)
+            ? `<div>부(D): ${node.sireId || "-"} / 모(E): ${node.damId || "-"}</div>`
+            : `<div>부모: 없음 (야생/기초)</div>`;
+        const missingBadge = node.missing ? `<div style="color:#b45309;">※ 시트 미기재 ID</div>` : "";
+        const roleBadge = roleText ? `<div style="color:#0369a1;font-weight:bold;">${roleText}</div>` : "";
+
+        return `
+            <div class="pedigree-node ${extraClass}" onclick="focusSinglePedigree('${node.normId}')">
+                ${roleBadge}
+                <div class="pedigree-node-id">${node.id}</div>
+                <div class="pedigree-node-meta">
+                    <div>라인: ${node.line} · 세대: ${node.gen || "-"} · ${yrText}</div>
+                    ${parentInfo}
+                    ${missingBadge}
+                </div>
+            </div>
+        `;
+    }
+
+    function focusSinglePedigree(normId) {
+        if (!pedigreeMap[normId]) return;
+        switchPedigreeMode('single');
+        document.getElementById("pedigreeSearch").value = "";
+        populatePedigreeSelect(sortedPedigreeList);
+        document.getElementById("pedigreeTargetSelect").value = normId;
+        renderPedigree();
+    }
+
+    function renderPedigree() {
+        const wrap = document.getElementById("pedigreeCanvasWrap");
+
+        if (sortedPedigreeList.length === 0) {
+            wrap.innerHTML = `<div class="pedigree-empty">엑셀 파일을 업로드하면 세대별 시트(WD, WF0, WF1 등)를 분석해 계통도를 표시합니다.</div>`;
+            return;
+        }
+
+        if (pedigreeMode === 'all') {
+            renderAllPedigreeByLine(wrap);
+        } else {
+            renderSingleFullPedigree(wrap);
+        }
+    }
+
+    // 최종누대수 개체들로부터 거슬러 올라가며 실제 종충으로 쓰인 윗세대 고유번호만 수집(타 라인 교배 포함)
+    function collectLineBroodstockAncestors(finalGenItems, currentLineName) {
+        const visited = new Set();
+        let queue = [];
+
+        finalGenItems.forEach(child => {
+            if (child.sireNorm) queue.push({ normId: child.sireNorm, rawId: child.sireId });
+            if (child.damNorm) queue.push({ normId: child.damNorm, rawId: child.damId });
+        });
+
+        const ancestorsByGen = new Map();
+
+        while (queue.length > 0) {
+            const nextQueue = [];
+            queue.forEach(item => {
+                if (!item.normId || visited.has(item.normId)) return;
+                visited.add(item.normId);
+
+                const found = pedigreeMap[item.normId];
+                const node = found || {
+                    id: item.rawId,
+                    normId: item.normId,
+                    ...parseCodeMeta(item.rawId, ""),
+                    sireNorm: "",
+                    damNorm: "",
+                    missing: true
+                };
+
+                const gKey = `${node.genRank}__${node.gen}`;
+                if (!ancestorsByGen.has(gKey)) {
+                    ancestorsByGen.set(gKey, { gen: node.gen, genRank: node.genRank, list: [] });
+                }
+                ancestorsByGen.get(gKey).list.push({
+                    ...node,
+                    isCrossLine: node.line !== currentLineName
+                });
+
+                if (node.sireNorm) nextQueue.push({ normId: node.sireNorm, rawId: node.sireId });
+                if (node.damNorm) nextQueue.push({ normId: node.damNorm, rawId: node.damId });
+            });
+            queue = nextQueue;
+        }
+
+        return Array.from(ancestorsByGen.values()).sort((a, b) => a.genRank - b.genRank);
+    }
+
+    // 엑셀 전체 계통도: 라인별 윗세대 종충 ID 요약(교차 라인 포함) + 현재 최종누대수 그룹 표시
+    function renderAllPedigreeByLine(wrap) {
+        const lineMap = new Map();
+
+        sortedPedigreeList.forEach(item => {
+            const lineKey = item.line || "미지정라인";
+            if (!lineMap.has(lineKey)) {
+                lineMap.set(lineKey, []);
+            }
+            lineMap.get(lineKey).push(item);
+        });
+
+        const sortedLines = Array.from(lineMap.keys()).sort((a, b) => a.localeCompare(b, 'ko'));
+        let html = `<div style="margin-bottom:14px;font-size:13px;color:#334155;font-weight:bold;">엑셀 전체 계통도 · 라인별 윗세대 종충 ID 요약(교차 라인 포함) 및 현재 최종누대수 그룹(연도 오름차순)</div>`;
+
+        sortedLines.forEach(lineName => {
+            const items = [...lineMap.get(lineName)].sort(compareByGenThenYearAsc);
+            const maxGenRank = Math.max(...items.map(x => x.genRank));
+            const finalGenItems = items.filter(x => x.genRank === maxGenRank).sort(compareByGenThenYearAsc);
+            const finalGenLabel = finalGenItems[0]?.gen || "";
+
+            const upperTiers = collectLineBroodstockAncestors(finalGenItems, lineName);
+
+            let upperHtml = "";
+            if (upperTiers.length > 0) {
+                upperTiers.forEach(gObj => {
+                    const chips = gObj.list
+                        .sort(compareByGenThenYearAsc)
+                        .map(u => {
+                            const crossBadge = u.isCrossLine ? ` <span style="font-weight:normal;">(${u.line}라인)</span>` : "";
+                            const cls = u.isCrossLine ? "broodstock-chip cross-line" : "broodstock-chip";
+                            return `<span class="${cls}" onclick="focusSinglePedigree('${u.normId}')">${u.id}${crossBadge}</span>`;
+                        })
+                        .join("");
+                    upperHtml += `<div class="upper-gen-row"><strong>[${gObj.gen} 종충]</strong> ${chips}</div>`;
+                });
+            } else {
+                upperHtml = `<div class="upper-gen-row"><strong>[윗세대 종충]</strong> <span>등록된 상위 종충 없음</span></div>`;
+            }
+
+            html += `
+                <div class="line-section">
+                    <div class="line-section-header">${lineName} 라인 · 현재 최종누대수: ${finalGenLabel} (${finalGenItems.length}개체)</div>
+                    ${upperHtml}
+                    <div class="pedigree-tier" style="margin-top:12px;">
+                        <div class="pedigree-tier-title">■ 최종누대수 (${finalGenLabel}) 개체 그룹 · 연도 빠른 순</div>
+                        <div class="pedigree-nodes">
+                            ${finalGenItems.map(n => renderPedigreeNodeCard(n, "", "")).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        wrap.innerHTML = html;
+    }
+
+    function renderSingleFullPedigree(wrap) {
+        const targetNormId = document.getElementById("pedigreeTargetSelect").value;
+        if (!targetNormId || !pedigreeMap[targetNormId]) {
+            wrap.innerHTML = `<div class="pedigree-empty">표시할 특정 개체를 선택해주세요.</div>`;
+            return;
+        }
+
+        const targetNode = pedigreeMap[targetNormId];
+        const ancestorTiers = collectAllAncestorsByTier(targetNode).reverse();
+        const descendantTiers = collectAllDescendantsByTier(targetNode);
+
+        let html = `<div style="margin-bottom:14px;font-size:13px;color:#0f172a;font-weight:bold;">특정개체전체계통도 · 기준: ${targetNode.id}</div>`;
+
+        ancestorTiers.forEach((tier, idx) => {
+            const label = idx === ancestorTiers.length - 1 ? "직계 부모 세대 (상위)" : `${ancestorTiers.length - idx}대 상위 조상 계통`;
+            html += `
+                <div class="pedigree-tier">
+                    <div class="pedigree-tier-title">▲ ${label}</div>
+                    <div class="pedigree-nodes">
+                        ${tier.nodes.map(n => {
+                            const cls = n.roleLabel && n.roleLabel.includes("♂") ? "sire" : (n.roleLabel && n.roleLabel.includes("♀") ? "dam" : "");
+                            return renderPedigreeNodeCard(n, cls, n.roleLabel);
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+            <div class="pedigree-tier">
+                <div class="pedigree-tier-title">● 선택 기준 개체</div>
+                <div class="pedigree-nodes">
+                    ${renderPedigreeNodeCard(targetNode, "selected", "기준 개체")}
+                </div>
+            </div>
+        `;
+
+        if (descendantTiers.length > 0) {
+            descendantTiers.forEach(tier => {
+                html += `
+                    <div class="pedigree-tier">
+                        <div class="pedigree-tier-title">▼ ${tier.depth}대 하위 후대 계통 (${tier.nodes.length}개체 · 세대 및 연도 오름차순)</div>
+                        <div class="pedigree-nodes">
+                            ${tier.nodes.map(c => renderPedigreeNodeCard(c, "", `${tier.depth}대 후손`)).join("")}
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html += `
+                <div class="pedigree-tier">
+                    <div class="pedigree-tier-title">▼ 하위 후대 계통</div>
+                    <div class="pedigree-empty" style="padding:12px;">등록된 후대 개체가 없습니다.</div>
+                </div>
+            `;
+        }
+
+        wrap.innerHTML = html;
+    }
+
+    async function downloadPedigreeJpg() {
+        const wrap = document.getElementById("pedigreeCanvasWrap");
+        if (sortedPedigreeList.length === 0) {
+            alert("저장할 계통도가 없습니다.");
+            return;
+        }
+        const suffix = pedigreeMode === 'all'
+            ? "엑셀전체계통도"
+            : `특정개체전체계통도-${pedigreeMap[document.getElementById("pedigreeTargetSelect").value]?.id || "개체"}`;
+        const fileName = suffix.replace(/[\/\\?%*:|"<>]/g, "-");
+
+        await html2canvas(wrap, { scale: 2, backgroundColor: "#f8fafc" }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = `${fileName}.jpg`;
+            link.href = canvas.toDataURL("image/jpeg", 1.0);
+            link.click();
+        });
+    }
+
+    /* ==================== 라벨기 기존 기능 ==================== */
     function syncScale(val) {
-        val = parseInt(val) || 100;
+        val = parseInt(val, 10) || 100;
         if (val < 50) val = 50;
         if (val > 150) val = 150;
-        
+
         document.getElementById("scaleRange").value = val;
         document.getElementById("scaleNumber").value = val;
         currentScale = val;
-        
+
         applyScaleToLabels();
     }
 
@@ -408,80 +1226,74 @@
         });
     }
 
-    function handleExcelFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, {type: 'array', cellDates: true, raw: false});
-            
-            let targetSheetName = null;
-            workbook.SheetNames.forEach(name => {
-                if (name.trim().toUpperCase() === "WF1") {
-                    targetSheetName = name;
-                }
-            });
-
-            if (!targetSheetName) {
-                alert("엑셀 파일에 'WF1' 시트가 존재하지 않습니다.");
-                return;
+    function loadWf1ForLabels(workbook) {
+        let targetSheetName = null;
+        workbook.SheetNames.forEach(name => {
+            if (name.trim().toUpperCase() === "WF1") {
+                targetSheetName = name;
             }
+        });
 
-            const worksheet = workbook.Sheets[targetSheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: false});
-            
-            if (rows.length < 2) {
-                alert("WF1 시트에 데이터가 부족합니다.");
-                return;
-            }
-
-            const headerRowIdx = 0; 
-            headers = rows[headerRowIdx];
-            rawSheetData = rows.slice(headerRowIdx + 1);
+        if (!targetSheetName) {
+            rawSheetData = [];
+            headers = [];
             dataMap = {};
             idList = [];
-
-            rawSheetData.forEach(row => {
-                const idVal = row[1];
-                if (idVal) {
-                    const idStr = String(idVal).trim();
-                    if (idStr.length > 2 && !idStr.includes("고유 번호")) {
-                        dataMap[idStr] = row;
-                        idList.push(idStr);
-                    }
-                }
-            });
-
-            const idContainer = document.getElementById("idMultiSelectContainer");
-            idContainer.innerHTML = '<div class="id-grid" id="idGrid"></div>';
-            const idGrid = document.getElementById("idGrid");
-
-            idList.forEach((idStr, idx) => {
-                const label = document.createElement("label");
-                label.innerHTML = `<input type="checkbox" class="id-checkbox" value="${idStr}" ${idx === 0 ? 'checked' : ''} onchange="updateAllLabels()"> ${idStr}`;
-                idGrid.appendChild(label);
-            });
-
-            const checkboxContainer = document.getElementById("checkboxContainer");
-            checkboxContainer.innerHTML = "";
-
-            headers.forEach((header, index) => {
-                const colLetter = getColumnLetter(index);
-                const cleanHeader = extractCleanHeaderName(header, index);
-
-                const isDefaultChecked = index <= 41;
-
-                const label = document.createElement("label");
-                label.innerHTML = `<input type="checkbox" class="col-checkbox" id="col_${index}" ${isDefaultChecked ? 'checked' : ''} onchange="updateAllLabels()"> ${colLetter}열 (${cleanHeader})`;
-                checkboxContainer.appendChild(label);
-            });
-
-            alert(`[WF1] 시트 연동 성공! 총 ${idList.length}개의 고유번호가 로드되었습니다.`);
+            document.getElementById("idMultiSelectContainer").innerHTML = "엑셀 파일에 'WF1' 시트가 없습니다.";
+            document.getElementById("checkboxContainer").innerHTML = "엑셀 파일에 'WF1' 시트가 없습니다.";
             updateAllLabels();
-        };
-        reader.readAsArrayBuffer(file);
+            return;
+        }
+
+        const worksheet = workbook.Sheets[targetSheetName];
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "", raw: false });
+
+        if (rows.length < 2) {
+            alert("WF1 시트에 데이터가 부족합니다.");
+            return;
+        }
+
+        const headerRowIdx = 0;
+        headers = rows[headerRowIdx];
+        rawSheetData = rows.slice(headerRowIdx + 1);
+        dataMap = {};
+        idList = [];
+
+        rawSheetData.forEach(row => {
+            const idVal = row[1];
+            if (idVal) {
+                const idStr = String(idVal).trim();
+                if (idStr.length > 2 && !idStr.includes("고유 번호")) {
+                    dataMap[idStr] = row;
+                    idList.push(idStr);
+                }
+            }
+        });
+
+        const idContainer = document.getElementById("idMultiSelectContainer");
+        idContainer.innerHTML = '<div class="id-grid" id="idGrid"></div>';
+        const idGrid = document.getElementById("idGrid");
+
+        idList.forEach((idStr, idx) => {
+            const label = document.createElement("label");
+            label.innerHTML = `<input type="checkbox" class="id-checkbox" value="${idStr}" ${idx === 0 ? 'checked' : ''} onchange="updateAllLabels()"> ${idStr}`;
+            idGrid.appendChild(label);
+        });
+
+        const checkboxContainer = document.getElementById("checkboxContainer");
+        checkboxContainer.innerHTML = "";
+
+        headers.forEach((header, index) => {
+            const colLetter = getColumnLetter(index);
+            const cleanHeader = extractCleanHeaderName(header, index);
+            const isDefaultChecked = index <= 41;
+
+            const label = document.createElement("label");
+            label.innerHTML = `<input type="checkbox" class="col-checkbox" id="col_${index}" ${isDefaultChecked ? 'checked' : ''} onchange="updateAllLabels()"> ${colLetter}열 (${cleanHeader})`;
+            checkboxContainer.appendChild(label);
+        });
+
+        updateAllLabels();
     }
 
     function selectAllIds(check) {
@@ -497,7 +1309,7 @@
 
     function formatCellDate(val) {
         if (!val) return null;
-        
+
         if (val instanceof Date && !isNaN(val)) {
             const y = val.getFullYear();
             const m = String(val.getMonth() + 1).padStart(2, '0');
@@ -576,7 +1388,7 @@
 
                     let val = null;
                     if (rawVal !== undefined && rawVal !== null) {
-                        let trimmedStr = String(rawVal).trim();
+                        const trimmedStr = String(rawVal).trim();
                         if (trimmedStr !== "" && trimmedStr !== "-") {
                             if (cleanHeader.includes("일") || cleanHeader.includes("일자") || rawVal instanceof Date || String(rawVal).includes("GMT")) {
                                 val = formatCellDate(rawVal);
@@ -616,17 +1428,15 @@
             });
 
             groupOrder.forEach(key => {
-                let allVals = groupMap[key].map(v => String(v).trim()).filter(v => v !== "" && v !== "-");
+                const allVals = groupMap[key].map(v => String(v).trim()).filter(v => v !== "" && v !== "-");
                 const hasMeaningfulData = allVals.some(v => v.toLowerCase() !== "g");
 
                 if (!hasMeaningfulData) return;
 
-                // 💡 정규식을 사용하여 숫자와 단위 'g' 사이의 띄어쓰기를 완벽하게 밀착 (예: "20.2 g" -> "20.2g")
-                let joinedStr = allVals.join(" ");
-                joinedStr = joinedStr.replace(/([0-9])\s+g\b/gi, '$1g');
+                let joinedStr = allVals.join(" ").replace(/([0-9])\s+g\b/gi, '$1g');
 
                 const div = document.createElement("div");
-                if (groupMap[key].length > 1 && (key.includes("병"))) {
+                if (groupMap[key].length > 1 && key.includes("병")) {
                     div.innerHTML = `<strong>${key}:</strong> ${joinedStr}`;
                 } else if (allVals.length === 1) {
                     div.innerHTML = `<strong>${key}:</strong> ${allVals[0].replace(/([0-9])\s+g\b/gi, '$1g')}`;
