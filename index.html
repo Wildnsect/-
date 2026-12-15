@@ -1381,7 +1381,9 @@
                     repNormId: item.normId,
                     items: [],
                     parentKeys: [],
-                    rolesSet: new Set()
+                    rolesSet: new Set(),
+                    incomingCount: 0,
+                    outgoingCount: 0
                 });
             }
             const c = cellMap.get(cellKey);
@@ -1390,7 +1392,7 @@
         });
 
         const edgeSet = new Set();
-        const edges = [];
+        const rawEdges = [];
 
         sortedPedigreeList.forEach(child => {
             const childCellKey = `${child.line}__${child.gen || "-"}`;
@@ -1410,21 +1412,39 @@
 
                 const parentCellKey = `${pLine}__${pGen}`;
                 if (cellMap.has(parentCellKey) && parentCellKey !== childCellKey) {
-                    cellMap.get(parentCellKey).rolesSet.add(role);
+                    const pCell = cellMap.get(parentCellKey);
+                    pCell.rolesSet.add(role);
                     if (!childCell.parentKeys.includes(parentCellKey)) {
                         childCell.parentKeys.push(parentCellKey);
                     }
                     const eKey = `${parentCellKey}__TO__${childCellKey}`;
                     if (!edgeSet.has(eKey)) {
                         edgeSet.add(eKey);
-                        edges.push({ from: parentCellKey, to: childCellKey, cross: pLine !== child.line });
+                        rawEdges.push({ from: parentCellKey, to: childCellKey, cross: pLine !== child.line });
                     }
                 }
             });
         });
 
+        rawEdges.forEach(e => {
+            if (cellMap.has(e.from)) cellMap.get(e.from).outgoingCount += 1;
+            if (cellMap.has(e.to)) cellMap.get(e.to).incomingCount += 1;
+        });
+
+        // 누대/교배 연결이 전혀 없는 고립 노드(예: I (WD)♀) 제외
+        const connectedCells = Array.from(cellMap.values()).filter(
+            c => c.incomingCount > 0 || c.outgoingCount > 0
+        );
+        const connectedKeys = new Set(connectedCells.map(c => c.cellKey));
+        const edges = rawEdges.filter(e => connectedKeys.has(e.from) && connectedKeys.has(e.to));
+
+        if (connectedCells.length === 0) {
+            wrap.innerHTML = `<div class="pedigree-empty">누대 연결이 확인된 라인-세대 데이터가 없습니다.</div>`;
+            return;
+        }
+
         const genTierMap = new Map();
-        Array.from(cellMap.values()).forEach(c => {
+        connectedCells.forEach(c => {
             const tKey = `${c.genRank}__${c.gen}`;
             if (!genTierMap.has(tKey)) {
                 genTierMap.set(tKey, { gen: c.gen, genRank: c.genRank, cells: [] });
@@ -1443,11 +1463,13 @@
                 });
             } else {
                 tier.cells.sort((x, y) => {
-                    const xAvg = x.parentKeys.length > 0
-                        ? x.parentKeys.reduce((acc, pk) => acc + (positionIndexMap.get(pk) ?? 999), 0) / x.parentKeys.length
+                    const xParents = x.parentKeys.filter(pk => positionIndexMap.has(pk));
+                    const yParents = y.parentKeys.filter(pk => positionIndexMap.has(pk));
+                    const xAvg = xParents.length > 0
+                        ? xParents.reduce((acc, pk) => acc + positionIndexMap.get(pk), 0) / xParents.length
                         : 999;
-                    const yAvg = y.parentKeys.length > 0
-                        ? y.parentKeys.reduce((acc, pk) => acc + (positionIndexMap.get(pk) ?? 999), 0) / y.parentKeys.length
+                    const yAvg = yParents.length > 0
+                        ? yParents.reduce((acc, pk) => acc + positionIndexMap.get(pk), 0) / yParents.length
                         : 999;
                     if (xAvg !== yAvg) return xAvg - yAvg;
                     if (x.minYear !== y.minYear) return x.minYear - y.minYear;
