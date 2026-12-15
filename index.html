@@ -396,7 +396,7 @@
         .pedigree-canvas-wrap {
             --pedigree-font-scale: 1;
             --pedigree-size-scale: 1;
-            --pedigree-row-gap: 170px;
+            --pedigree-row-gap: 150px;
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
@@ -414,7 +414,7 @@
             position: relative;
             width: max-content;
             min-width: calc(780px * var(--pedigree-size-scale));
-            padding: calc(16px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale)) calc(28px * var(--pedigree-size-scale)) calc(26px * var(--pedigree-size-scale));
+            padding: calc(18px * var(--pedigree-size-scale)) calc(28px * var(--pedigree-size-scale)) calc(28px * var(--pedigree-size-scale)) calc(28px * var(--pedigree-size-scale));
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: calc(8px * var(--pedigree-size-scale));
@@ -441,19 +441,19 @@
         .vtree-row {
             display: flex;
             flex-wrap: nowrap;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
-            gap: calc(22px * var(--pedigree-size-scale));
+            gap: calc(24px * var(--pedigree-size-scale));
         }
 
-        /* 라인-세대 노드 카드 (라인 텍스트 제거, WD는 성별 / 그 외는 세대별 고유 색상) */
+        /* 라인-세대 노드 카드 */
         .line-box {
             flex: 0 0 auto;
-            min-width: calc(84px * var(--pedigree-size-scale));
+            min-width: calc(88px * var(--pedigree-size-scale));
             background: #e0f2fe;
             border: calc(1.5px * var(--pedigree-size-scale)) solid #0284c7;
             border-radius: calc(8px * var(--pedigree-size-scale));
-            padding: calc(7px * var(--pedigree-size-scale)) calc(12px * var(--pedigree-size-scale));
+            padding: calc(7px * var(--pedigree-size-scale)) calc(13px * var(--pedigree-size-scale));
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -880,14 +880,24 @@
         wrap.style.setProperty("--pedigree-size-scale", sizeRatio.toFixed(2));
         wrap.style.setProperty("--pedigree-font-scale", fontRatio.toFixed(2));
 
+        alignChildBoxesUnderParents();
         drawAllVerticalTrees();
-        requestAnimationFrame(() => drawAllVerticalTrees());
-        setTimeout(drawAllVerticalTrees, 70);
+        requestAnimationFrame(() => {
+            alignChildBoxesUnderParents();
+            drawAllVerticalTrees();
+        });
+        setTimeout(() => {
+            alignChildBoxesUnderParents();
+            drawAllVerticalTrees();
+        }, 70);
     }
 
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-            if (currentView === 'pedigree') drawAllVerticalTrees();
+            if (currentView === 'pedigree') {
+                alignChildBoxesUnderParents();
+                drawAllVerticalTrees();
+            }
         });
     }
 
@@ -1127,7 +1137,63 @@
         renderPedigree();
     }
 
-    // 선 겹침 자동 회피 + 전체 크기(%) 연동
+    // 하위 세대 카드를 부모들의 X중심 평균 위치 바로 아래로 자동 정렬해 선 꼬임과 맞닿음 최소화
+    function alignChildBoxesUnderParents() {
+        const stageEl = document.querySelector('.vtree-stage');
+        if (!stageEl) return;
+
+        const wrap = document.getElementById("pedigreeCanvasWrap");
+        const sizeRatio = parseFloat(wrap?.style.getPropertyValue("--pedigree-size-scale") || "1") || 1;
+        const minGap = 20 * sizeRatio;
+
+        const rows = Array.from(stageEl.querySelectorAll('.vtree-row'));
+        if (rows.length < 2) return;
+
+        rows.forEach(row => {
+            Array.from(row.children).forEach(el => {
+                el.style.marginLeft = '0px';
+            });
+        });
+
+        const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
+        const parentsByChild = new Map();
+        edges.forEach(e => {
+            if (!parentsByChild.has(e.to)) parentsByChild.set(e.to, []);
+            parentsByChild.get(e.to).push(e.from);
+        });
+
+        for (let rIdx = 1; rIdx < rows.length; rIdx++) {
+            const prevRow = rows[rIdx - 1];
+            const currRow = rows[rIdx];
+            const prevCenterMap = new Map();
+
+            Array.from(prevRow.querySelectorAll('[data-node-key]')).forEach(el => {
+                prevCenterMap.set(el.getAttribute('data-node-key'), el.offsetLeft + el.offsetWidth / 2);
+            });
+
+            const currNodes = Array.from(currRow.querySelectorAll('[data-node-key]'));
+            let cursorX = currRow.offsetLeft;
+
+            currNodes.forEach((nodeEl, idx) => {
+                const key = nodeEl.getAttribute('data-node-key');
+                const pKeys = (parentsByChild.get(key) || []).filter(pk => prevCenterMap.has(pk));
+
+                if (pKeys.length > 0) {
+                    const targetCenterX = pKeys.reduce((acc, pk) => acc + prevCenterMap.get(pk), 0) / pKeys.length;
+                    const desiredLeft = targetCenterX - nodeEl.offsetWidth / 2;
+                    const naturalLeft = idx === 0 ? cursorX : cursorX + minGap;
+                    const extraMargin = Math.max(0, desiredLeft - naturalLeft);
+                    nodeEl.style.marginLeft = `${extraMargin}px`;
+                    cursorX = naturalLeft + extraMargin + nodeEl.offsetWidth;
+                } else {
+                    const naturalLeft = idx === 0 ? cursorX : cursorX + minGap;
+                    cursorX = naturalLeft + nodeEl.offsetWidth;
+                }
+            });
+        }
+    }
+
+    // 부드러운 S자 곡선(Cubic Bézier) 라우팅으로 직각 꺾임선 맞닿음 해소
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
         const wrap = document.getElementById("pedigreeCanvasWrap");
@@ -1171,12 +1237,21 @@
         const edges = JSON.parse(stageEl.getAttribute('data-edges') || '[]');
         const fromPorts = new Map();
         const toPorts = new Map();
+
         edges.forEach(edge => {
             if (!elMap.has(edge.from) || !elMap.has(edge.to)) return;
             if (!fromPorts.has(edge.from)) fromPorts.set(edge.from, []);
             fromPorts.get(edge.from).push(edge.to);
             if (!toPorts.has(edge.to)) toPorts.set(edge.to, []);
             toPorts.get(edge.to).push(edge.from);
+        });
+
+        // 도착/출발 포트 순서를 상대 X좌표 순으로 정렬해 포트 내부 꼬임 방지
+        fromPorts.forEach((toList) => {
+            toList.sort((a, b) => (elMap.get(a)?.left || 0) - (elMap.get(b)?.left || 0));
+        });
+        toPorts.forEach((fromList) => {
+            fromList.sort((a, b) => (elMap.get(a)?.left || 0) - (elMap.get(b)?.left || 0));
         });
 
         const rawEdges = [];
@@ -1187,12 +1262,12 @@
 
             const fList = fromPorts.get(edge.from) || [edge.to];
             const fIdx = fList.indexOf(edge.to);
-            const spreadMax = Math.min(28 * sizeRatio, f.width * 0.36);
-            const fSpread = fList.length > 1 ? ((fIdx / (fList.length - 1)) - 0.5) * spreadMax : 0;
+            const fSpreadMax = Math.min(34 * sizeRatio, f.width * 0.44);
+            const fSpread = fList.length > 1 ? ((fIdx / (fList.length - 1)) - 0.5) * fSpreadMax : 0;
 
             const tList = toPorts.get(edge.to) || [edge.from];
             const tIdx = tList.indexOf(edge.from);
-            const tSpreadMax = Math.min(28 * sizeRatio, t.width * 0.36);
+            const tSpreadMax = Math.min(34 * sizeRatio, t.width * 0.44);
             const tSpread = tList.length > 1 ? ((tIdx / (tList.length - 1)) - 0.5) * tSpreadMax : 0;
 
             const x1 = f.left + f.width / 2 + fSpread;
@@ -1205,76 +1280,8 @@
             }
         });
 
-        // 세대 간격(band)별로 묶고, 가로 이동이 필요한 선만 레인 높이를 배정
-        const bandGroups = new Map();
-        rawEdges.forEach(e => {
-            const bKey = `${Math.round(e.y1 / 60)}_${Math.round(e.y2 / 60)}`;
-            if (!bandGroups.has(bKey)) bandGroups.set(bKey, []);
-            bandGroups.get(bKey).push(e);
-        });
-
-        let maxRequiredLaneCount = 1;
-
-        bandGroups.forEach(group => {
-            const bentEdges = group.filter(e => Math.abs(e.x2 - e.x1) >= 12 * sizeRatio);
-            const straightEdges = group.filter(e => Math.abs(e.x2 - e.x1) < 12 * sizeRatio);
-
-            // 수직 구간 X범위(min(x1,x2) ~ max(x1,x2))가 겹치는 선끼리 그래프 탐색으로 충돌 그룹 구성
-            const visited = new Set();
-            const components = [];
-
-            bentEdges.forEach((e, idx) => {
-                if (visited.has(idx)) return;
-                const comp = [];
-                const stack = [idx];
-                visited.add(idx);
-
-                while (stack.length > 0) {
-                    const currIdx = stack.pop();
-                    const curr = bentEdges[currIdx];
-                    comp.push(curr);
-
-                    const cMinX = Math.min(curr.x1, curr.x2) - 10 * sizeRatio;
-                    const cMaxX = Math.max(curr.x1, curr.x2) + 10 * sizeRatio;
-
-                    bentEdges.forEach((other, oIdx) => {
-                        if (visited.has(oIdx)) return;
-                        const oMinX = Math.min(other.x1, other.x2) - 10 * sizeRatio;
-                        const oMaxX = Math.max(other.x1, other.x2) + 10 * sizeRatio;
-                        if (Math.max(cMinX, oMinX) <= Math.min(cMaxX, oMaxX)) {
-                            visited.add(oIdx);
-                            stack.push(oIdx);
-                        }
-                    });
-                }
-                components.push(comp);
-            });
-
-            const minY = Math.min(...group.map(g => g.y1)) + 16 * sizeRatio;
-            const maxY = Math.max(...group.map(g => g.y2)) - 16 * sizeRatio;
-            const availableSpan = Math.max(36 * sizeRatio, maxY - minY);
-
-            components.forEach(comp => {
-                comp.sort((a, b) => a.x2 - b.x2);
-                const cCount = comp.length;
-                if (cCount > maxRequiredLaneCount) maxRequiredLaneCount = cCount;
-
-                const laneStep = availableSpan / (cCount + 1);
-                comp.forEach((e, idx) => {
-                    e.midY = minY + laneStep * (idx + 1);
-                });
-            });
-
-            straightEdges.forEach(e => {
-                e.midY = (e.y1 + e.y2) / 2;
-            });
-        });
-
-        // 레인 수에 따라 세대 간 세로 간격을 자동 조절
-        const dynamicRowGap = Math.max(150, 110 + maxRequiredLaneCount * 24);
-        if (wrap) {
-            wrap.style.setProperty("--pedigree-row-gap", `${dynamicRowGap}px`);
-        }
+        // 구간 내 X좌표 순번에 따라 곡선 제어점 높이를 미세 분산시켜 인접 선끼리 맞닿지 않게 분리
+        rawEdges.sort((a, b) => (a.x1 + a.x2) - (b.x1 + b.x2));
 
         const strokeW = (1.8 * sizeRatio).toFixed(2);
         let defsHtml = `
@@ -1289,13 +1296,23 @@
         `;
 
         let pathsHtml = '';
-        rawEdges.forEach(e => {
+        rawEdges.forEach((e, idx) => {
             const strokeColor = e.cross ? '#be123c' : '#0f766e';
             const markerUrl = e.cross ? 'url(#arrowCrossLine)' : 'url(#arrowSameLine)';
-            const d = Math.abs(e.x2 - e.x1) < 12 * sizeRatio
-                ? `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`
-                : `M ${e.x1} ${e.y1} L ${e.x1} ${e.midY} L ${e.x2} ${e.midY} L ${e.x2} ${e.y2}`;
-            pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linejoin="round" marker-end="${markerUrl}" />`;
+            const dy = e.y2 - e.y1;
+            const dx = Math.abs(e.x2 - e.x1);
+
+            if (dx < 6 * sizeRatio) {
+                const d = `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`;
+                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" marker-end="${markerUrl}" />`;
+            } else {
+                // 선 인덱스별로 제어점 비율을 달리해 나란히 흐르는 곡선들이 서로 떨어져 지나가도록 조정
+                const stagger = ((idx % 4) - 1.5) * 0.05;
+                const cy1 = e.y1 + dy * (0.48 + stagger);
+                const cy2 = e.y2 - dy * (0.48 - stagger);
+                const d = `M ${e.x1} ${e.y1} C ${e.x1} ${cy1}, ${e.x2} ${cy2}, ${e.x2} ${e.y2}`;
+                pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round" marker-end="${markerUrl}" />`;
+            }
         });
 
         svg.innerHTML = defsHtml + pathsHtml;
@@ -1595,6 +1612,7 @@
             alert("저장할 계통도가 없습니다.");
             return;
         }
+        alignChildBoxesUnderParents();
         drawAllVerticalTrees();
         await new Promise(resolve => setTimeout(resolve, 60));
 
