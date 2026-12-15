@@ -449,7 +449,7 @@
         /* 라인-세대 노드 카드 */
         .line-box {
             flex: 0 0 auto;
-            min-width: calc(88px * var(--pedigree-size-scale));
+            min-width: calc(92px * var(--pedigree-size-scale));
             background: #e0f2fe;
             border: calc(1.5px * var(--pedigree-size-scale)) solid #0284c7;
             border-radius: calc(8px * var(--pedigree-size-scale));
@@ -465,6 +465,12 @@
         .line-box-name {
             font-size: calc(12px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
             font-weight: bold;
+            white-space: nowrap;
+        }
+        .line-box-sex {
+            font-size: calc(11px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
+            font-weight: bold;
+            margin-top: calc(2px * var(--pedigree-size-scale));
             white-space: nowrap;
         }
 
@@ -1086,6 +1092,17 @@
         return nonWdGenColorMap.get(gUpper) || "gen-color-0";
     }
 
+    function formatCellSexSymbol(items, rolesSet) {
+        const sexes = new Set((items || []).map(x => x.sex).filter(Boolean));
+        if (rolesSet && rolesSet.size > 0) {
+            rolesSet.forEach(r => sexes.add(r));
+        }
+        if (sexes.has("M") && sexes.has("F")) return "♂ / ♀";
+        if (sexes.has("M")) return "♂";
+        if (sexes.has("F")) return "♀";
+        return "♂ / ♀";
+    }
+
     function populatePedigreeSelect(filteredList = sortedPedigreeList) {
         const select = document.getElementById("pedigreeTargetSelect");
         const prevVal = select.value;
@@ -1137,7 +1154,6 @@
         renderPedigree();
     }
 
-    // 하위 세대 카드를 부모들의 X중심 평균 위치 바로 아래로 자동 정렬해 선 꼬임과 맞닿음 최소화
     function alignChildBoxesUnderParents() {
         const stageEl = document.querySelector('.vtree-stage');
         if (!stageEl) return;
@@ -1193,7 +1209,6 @@
         }
     }
 
-    // 부드러운 S자 곡선(Cubic Bézier) 라우팅으로 직각 꺾임선 맞닿음 해소
     function drawVerticalTreeArrows(stageEl) {
         if (!stageEl) return;
         const wrap = document.getElementById("pedigreeCanvasWrap");
@@ -1246,7 +1261,6 @@
             toPorts.get(edge.to).push(edge.from);
         });
 
-        // 도착/출발 포트 순서를 상대 X좌표 순으로 정렬해 포트 내부 꼬임 방지
         fromPorts.forEach((toList) => {
             toList.sort((a, b) => (elMap.get(a)?.left || 0) - (elMap.get(b)?.left || 0));
         });
@@ -1280,7 +1294,6 @@
             }
         });
 
-        // 구간 내 X좌표 순번에 따라 곡선 제어점 높이를 미세 분산시켜 인접 선끼리 맞닿지 않게 분리
         rawEdges.sort((a, b) => (a.x1 + a.x2) - (b.x1 + b.x2));
 
         const strokeW = (1.8 * sizeRatio).toFixed(2);
@@ -1306,7 +1319,6 @@
                 const d = `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`;
                 pathsHtml += `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" marker-end="${markerUrl}" />`;
             } else {
-                // 선 인덱스별로 제어점 비율을 달리해 나란히 흐르는 곡선들이 서로 떨어져 지나가도록 조정
                 const stagger = ((idx % 4) - 1.5) * 0.05;
                 const cy1 = e.y1 + dy * (0.48 + stagger);
                 const cy2 = e.y2 - dy * (0.48 - stagger);
@@ -1368,7 +1380,8 @@
                     minYear: item.year,
                     repNormId: item.normId,
                     items: [],
-                    parentKeys: []
+                    parentKeys: [],
+                    rolesSet: new Set()
                 });
             }
             const c = cellMap.get(cellKey);
@@ -1384,8 +1397,12 @@
             const childCell = cellMap.get(childCellKey);
             if (!childCell) return;
 
-            const parents = [child.sireNorm, child.damNorm].filter(Boolean);
-            parents.forEach(pNorm => {
+            const parentPairs = [
+                { pNorm: child.sireNorm, role: "M" },
+                { pNorm: child.damNorm, role: "F" }
+            ].filter(x => Boolean(x.pNorm));
+
+            parentPairs.forEach(({ pNorm, role }) => {
                 const pNode = pedigreeMap[pNorm];
                 const pLine = pNode ? pNode.line : parseCodeMeta(pNorm, "").line;
                 const pGen = pNode ? (pNode.gen || "-") : (parseCodeMeta(pNorm, "").gen || "-");
@@ -1393,6 +1410,7 @@
 
                 const parentCellKey = `${pLine}__${pGen}`;
                 if (cellMap.has(parentCellKey) && parentCellKey !== childCellKey) {
+                    cellMap.get(parentCellKey).rolesSet.add(role);
                     if (!childCell.parentKeys.includes(parentCellKey)) {
                         childCell.parentKeys.push(parentCellKey);
                     }
@@ -1444,9 +1462,11 @@
         const bandsHtml = sortedTiers.map(t => {
             const cards = t.cells.map(c => {
                 const colorClass = getBoxColorClass(c.gen, c.items);
+                const sexSymbol = formatCellSexSymbol(c.items, c.rolesSet);
                 return `
                     <div class="line-box ${colorClass}" data-node-key="${c.cellKey}" onclick="focusSinglePedigree('${c.repNormId}')">
                         <div class="line-box-name">${c.line} (${c.gen})</div>
+                        <div class="line-box-sex">${sexSymbol}</div>
                     </div>
                 `;
             }).join("");
