@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>데이터 라벨기 &amp; 계통도 뷰어</title>
+    <title>Wildnsect</title>
     <!-- 엑셀 파싱을 위한 SheetJS 라이브러리 -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- 라벨 및 계통도 이미지 저장을 위한 html2canvas 라이브러리 -->
@@ -221,47 +221,51 @@
             width: auto;
         }
 
-        /* 라벨 크기 비율(%) 전용 제어바 영역 */
-        .scale-control-bar {
+        /* 라벨 스타일 & 크기 조절 제어바 영역 */
+        .label-style-bar {
             background: #eef2f7;
             border: 1px solid #d0d7de;
             border-radius: 6px;
-            padding: 12px 20px;
+            padding: 14px 18px;
             margin-bottom: 20px;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 15px;
         }
-        .scale-control-bar label {
+        .label-style-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .label-style-item label {
             margin-bottom: 0;
-            font-size: 14px;
+            font-size: 12px;
             color: #24292f;
-            white-space: nowrap;
         }
         .scale-inputs {
             display: flex;
             align-items: center;
-            gap: 12px;
-            flex: 1;
-            max-width: 400px;
+            gap: 8px;
         }
         .scale-inputs input[type="range"] {
             flex: 1;
             cursor: pointer;
         }
         .scale-inputs input[type="number"] {
-            width: 75px;
+            width: 68px;
             text-align: center;
-            padding: 6px;
-            font-size: 14px;
+            padding: 5px;
+            font-size: 13px;
             border: 1px solid #ccc;
             border-radius: 4px;
         }
 
         /* 라벨 박스 컨테이너 */
         .label-preview-wrapper {
+            --label-font-scale: 1;
+            --label-font-px: 11px;
+            --label-font-family: 'Malgun Gothic', sans-serif;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -283,12 +287,13 @@
             padding: 10px 14px 8px 14px;
             box-sizing: border-box;
             background: #fff;
+            font-family: var(--label-font-family);
             text-align: left;
             page-break-inside: avoid;
             transform-origin: top left;
         }
         .label-header {
-            font-size: 13px;
+            font-size: calc(var(--label-font-px) * var(--label-font-scale) * 1.18);
             color: #333;
             border-bottom: 1px solid #ddd;
             padding-bottom: 6px;
@@ -301,7 +306,7 @@
             white-space: nowrap;
         }
         .label-body {
-            font-size: 11px;
+            font-size: calc(var(--label-font-px) * var(--label-font-scale));
             line-height: 1.4;
             padding: 2px 0;
         }
@@ -311,7 +316,7 @@
         }
         .label-footer {
             text-align: right;
-            font-size: 10px;
+            font-size: calc(var(--label-font-px) * var(--label-font-scale) * 0.9);
             color: #333;
             border-top: 1px solid #ddd;
             padding-top: 4px;
@@ -343,7 +348,7 @@
             border-color: #0284c7;
         }
 
-        /* 계통도 스타일(이미지 크기 · 글꼴 · 글자 크기) 조절 패널 */
+        /* 계통도 스타일(이미지 크기 · 글꼴 · 글자 크기 비율 · 글자 크기 px) 조절 패널 */
         .pedigree-style-bar {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -375,7 +380,7 @@
             cursor: pointer;
         }
         .range-val {
-            min-width: 44px;
+            min-width: 48px;
             text-align: right;
             font-size: 12px;
             font-weight: bold;
@@ -395,6 +400,7 @@
         /* 계통도 캔버스 */
         .pedigree-canvas-wrap {
             --pedigree-font-scale: 1;
+            --pedigree-font-px: 12px;
             --pedigree-size-scale: 1;
             --pedigree-row-gap: 150px;
             background: #f8fafc;
@@ -463,12 +469,12 @@
             transform: translateY(-1px);
         }
         .line-box-name {
-            font-size: calc(12px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
+            font-size: calc(var(--pedigree-font-px) * var(--pedigree-font-scale) * var(--pedigree-size-scale));
             font-weight: bold;
             white-space: nowrap;
         }
         .line-box-sex {
-            font-size: calc(11px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
+            font-size: calc(var(--pedigree-font-px) * var(--pedigree-font-scale) * var(--pedigree-size-scale) * 0.92);
             font-weight: bold;
             margin-top: calc(2px * var(--pedigree-size-scale));
             white-space: nowrap;
@@ -563,13 +569,13 @@
             outline: calc(2.5px * var(--pedigree-size-scale)) solid #0f172a;
         }
         .vtree-node-badge {
-            font-size: calc(9.5px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
+            font-size: calc(var(--pedigree-font-px) * var(--pedigree-font-scale) * var(--pedigree-size-scale) * 0.8);
             font-weight: bold;
             color: #334155;
             margin-bottom: 2px;
         }
         .vtree-node-title {
-            font-size: calc(11.5px * var(--pedigree-font-scale) * var(--pedigree-size-scale));
+            font-size: calc(var(--pedigree-font-px) * var(--pedigree-font-scale) * var(--pedigree-size-scale) * 0.96);
             font-weight: bold;
             color: #0f172a;
             word-break: break-all;
@@ -611,8 +617,12 @@
             display: none !important;
         }
 
-        /* 인쇄 최적화 설정 */
+        /* 인쇄 최적화 설정 (잘림 방지) */
         @media print {
+            @page {
+                size: landscape;
+                margin: 8mm;
+            }
             body {
                 margin: 0;
                 background: #fff;
@@ -620,9 +630,10 @@
             .container {
                 box-shadow: none;
                 padding: 0;
-                max-width: 100%;
+                max-width: none;
+                width: max-content;
             }
-            .top-nav, .upload-box, .input-row, .column-selector, .scale-control-bar, .btn-group, .pedigree-subnav, .pedigree-style-bar, .pedigree-toolbar, .home-menu-grid {
+            .top-nav, .upload-box, .input-row, .column-selector, .label-style-bar, .btn-group, .pedigree-subnav, .pedigree-style-bar, .pedigree-toolbar, .home-menu-grid {
                 display: none !important;
             }
             .label-preview-wrapper {
@@ -639,6 +650,12 @@
                 border: none;
                 padding: 0;
                 background: #fff;
+                overflow: visible !important;
+                width: max-content !important;
+            }
+            .vtree-stage {
+                width: max-content !important;
+                overflow: visible !important;
             }
         }
     </style>
@@ -648,7 +665,7 @@
 <div class="container">
     <!-- 상단 모드 전환 내비게이션 -->
     <div class="top-nav">
-        <h2 id="pageTitle">Wildnsect 데이터 관리</h2>
+        <h2 id="pageTitle">Wildnsect</h2>
         <div class="nav-tabs">
             <button type="button" class="nav-tab-btn active" id="tab-home" onclick="switchView('home')">시작 화면</button>
             <button type="button" class="nav-tab-btn" id="tab-label" onclick="switchView('label')">데이터 라벨기</button>
@@ -668,7 +685,7 @@
         <div class="home-menu-grid">
             <div class="menu-card" onclick="switchView('label')">
                 <h3>🏷️ 데이터 라벨기</h3>
-                <p>WF1 시트 기준으로 개체 고유번호를 다중 선택하고, 병 그룹 합치기·단위 밀착·크기 비율(%) 조절 후 인쇄 및 JPG 일괄 저장을 진행합니다.</p>
+                <p>WF1 시트 기준으로 개체 고유번호를 다중 선택하고, 병 그룹 합치기·단위 밀착·크기 비율(%)·글꼴·글자 크기 조절 후 인쇄 및 JPG 일괄 저장을 진행합니다.</p>
             </div>
             <div class="menu-card" onclick="switchView('pedigree')">
                 <h3>🌿 계통도 뷰어</h3>
@@ -711,13 +728,37 @@
             </div>
         </div>
 
-        <!-- 라벨 크기 비율(%) 조절 제어바 -->
-        <div class="scale-control-bar">
-            <label for="scaleRange">📏 라벨 출력 크기 비율(%) 조절:</label>
-            <div class="scale-inputs">
-                <input type="range" id="scaleRange" min="50" max="150" value="100" step="5" oninput="syncScale(this.value)">
-                <input type="number" id="scaleNumber" min="50" max="150" value="100" step="5" onchange="syncScale(this.value)">
-                <span>%</span>
+        <!-- 라벨 크기 비율(%) · 글꼴 · 글자 크기 제어바 -->
+        <div class="label-style-bar">
+            <div class="label-style-item">
+                <label for="scaleRange">📏 라벨 출력 크기 비율(%)</label>
+                <div class="scale-inputs">
+                    <input type="range" id="scaleRange" min="50" max="150" value="100" step="5" oninput="syncScale(this.value)">
+                    <input type="number" id="scaleNumber" min="50" max="150" value="100" step="5" onchange="syncScale(this.value)">
+                    <span>%</span>
+                </div>
+            </div>
+            <div class="label-style-item">
+                <label for="labelFontSizeSelect">🔤 라벨 글자 크기(px)</label>
+                <select id="labelFontSizeSelect" onchange="updateLabelStyle()">
+                    <option value="9">9px (아주 작게)</option>
+                    <option value="10">10px (작게)</option>
+                    <option value="11" selected>11px (기본)</option>
+                    <option value="12">12px (약간 크게)</option>
+                    <option value="14">14px (크게)</option>
+                    <option value="16">16px (아주 크게)</option>
+                </select>
+            </div>
+            <div class="label-style-item">
+                <label for="labelFontFamily">✒️ 라벨 글꼴 선택</label>
+                <select id="labelFontFamily" onchange="updateLabelStyle()">
+                    <option value="'Malgun Gothic', sans-serif">맑은 고딕 (Malgun Gothic)</option>
+                    <option value="'NanumGothic', '나눔고딕', sans-serif">나눔고딕</option>
+                    <option value="Dotum, '돋움', sans-serif">돋움</option>
+                    <option value="Batang, '바탕', serif">바탕</option>
+                    <option value="Gulim, '굴림', sans-serif">굴림</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                </select>
             </div>
         </div>
 
@@ -754,7 +795,7 @@
             <button type="button" class="pedigree-sub-btn" id="sub-single" onclick="switchPedigreeMode('single')">특정개체전체계통도</button>
         </div>
 
-        <!-- 계통도 크기 · 글꼴 · 글자 크기 조절 바 -->
+        <!-- 계통도 크기 · 글꼴 · 글자 크기 비율 · 글자 크기(px) 조절 바 -->
         <div class="pedigree-style-bar">
             <div class="pedigree-style-item">
                 <label for="pedigreeCanvasScale">계통도 전체 크기(%)</label>
@@ -769,6 +810,17 @@
                     <input type="range" id="pedigreeFontSize" min="75" max="140" value="100" step="5" oninput="updatePedigreeStyle()">
                     <span class="range-val" id="pedigreeFontSizeVal">100%</span>
                 </div>
+            </div>
+            <div class="pedigree-style-item">
+                <label for="pedigreeFontSizeSelect">글자 크기 선택(px)</label>
+                <select id="pedigreeFontSizeSelect" onchange="updatePedigreeStyle()">
+                    <option value="10">10px (작게)</option>
+                    <option value="11">11px (약간 작게)</option>
+                    <option value="12" selected>12px (기본)</option>
+                    <option value="14">14px (크게)</option>
+                    <option value="16">16px (더 크게)</option>
+                    <option value="18">18px (아주 크게)</option>
+                </select>
             </div>
             <div class="pedigree-style-item">
                 <label for="pedigreeFontFamily">글꼴 선택</label>
@@ -849,14 +901,14 @@
         document.getElementById('tab-pedigree').classList.toggle('active', viewName === 'pedigree');
 
         const titleMap = {
-            'home': 'Wildnsect 데이터 관리',
+            'home': 'Wildnsect',
             'label': '데이터 라벨기',
             'pedigree': '계통도 뷰어'
         };
-        document.getElementById('pageTitle').innerText = titleMap[viewName] || 'Wildnsect 데이터 관리';
+        document.getElementById('pageTitle').innerText = titleMap[viewName] || 'Wildnsect';
 
         if (viewName === 'label') {
-            setTimeout(applyScaleToLabels, 50);
+            updateLabelStyle();
         } else if (viewName === 'pedigree') {
             renderPedigree();
         }
@@ -873,6 +925,7 @@
     function updatePedigreeStyle() {
         const canvasScalePct = parseInt(document.getElementById("pedigreeCanvasScale").value, 10) || 100;
         const fontSizePct = parseInt(document.getElementById("pedigreeFontSize").value, 10) || 100;
+        const fontSizePx = parseInt(document.getElementById("pedigreeFontSizeSelect").value, 10) || 12;
         const fontFamily = document.getElementById("pedigreeFontFamily").value;
 
         const sizeRatio = canvasScalePct / 100;
@@ -885,6 +938,7 @@
         wrap.style.fontFamily = fontFamily;
         wrap.style.setProperty("--pedigree-size-scale", sizeRatio.toFixed(2));
         wrap.style.setProperty("--pedigree-font-scale", fontRatio.toFixed(2));
+        wrap.style.setProperty("--pedigree-font-px", `${fontSizePx}px`);
 
         alignChildBoxesUnderParents();
         drawAllVerticalTrees();
@@ -903,6 +957,8 @@
             if (currentView === 'pedigree') {
                 alignChildBoxesUnderParents();
                 drawAllVerticalTrees();
+            } else if (currentView === 'label') {
+                applyScaleToLabels();
             }
         });
     }
@@ -1648,30 +1704,52 @@
         `;
     }
 
+    // 가로 스크롤 영역에 가려진 부분까지 포함해 계통도 전체를 JPG로 저장
     async function downloadPedigreeJpg() {
         const wrap = document.getElementById("pedigreeCanvasWrap");
-        if (sortedPedigreeList.length === 0) {
+        const stage = wrap?.querySelector(".vtree-stage");
+        if (sortedPedigreeList.length === 0 || !stage) {
             alert("저장할 계통도가 없습니다.");
             return;
         }
+
         alignChildBoxesUnderParents();
         drawAllVerticalTrees();
         await new Promise(resolve => setTimeout(resolve, 60));
+
+        const prevWrapOverflow = wrap.style.overflow;
+        const prevWrapWidth = wrap.style.width;
+        const fullW = stage.scrollWidth + 40;
+        const fullH = stage.scrollHeight + 40;
+
+        wrap.style.overflow = "visible";
+        wrap.style.width = `${fullW}px`;
 
         const suffix = pedigreeMode === 'all'
             ? "엑셀전체계통도"
             : `특정개체전체계통도-${pedigreeMap[document.getElementById("pedigreeTargetSelect").value]?.id || "개체"}`;
         const fileName = suffix.replace(/[\/\\?%*:|"<>]/g, "-");
 
-        await html2canvas(wrap, { scale: 2, backgroundColor: "#f8fafc" }).then(canvas => {
+        try {
+            const canvas = await html2canvas(wrap, {
+                scale: 2,
+                backgroundColor: "#f8fafc",
+                width: fullW,
+                height: fullH,
+                windowWidth: fullW + 80,
+                windowHeight: fullH + 80
+            });
             const link = document.createElement("a");
             link.download = `${fileName}.jpg`;
             link.href = canvas.toDataURL("image/jpeg", 1.0);
             link.click();
-        });
+        } finally {
+            wrap.style.overflow = prevWrapOverflow;
+            wrap.style.width = prevWrapWidth;
+        }
     }
 
-    /* ==================== 라벨기 기존 기능 ==================== */
+    /* ==================== 라벨기 기능 ==================== */
     function syncScale(val) {
         val = parseInt(val, 10) || 100;
         if (val < 50) val = 50;
@@ -1680,6 +1758,20 @@
         document.getElementById("scaleRange").value = val;
         document.getElementById("scaleNumber").value = val;
         currentScale = val;
+
+        updateLabelStyle();
+    }
+
+    function updateLabelStyle() {
+        const fontPx = parseInt(document.getElementById("labelFontSizeSelect")?.value || "11", 10) || 11;
+        const fontFamily = document.getElementById("labelFontFamily")?.value || "'Malgun Gothic', sans-serif";
+        const wrapper = document.getElementById("labelPreviewWrapper");
+
+        if (wrapper) {
+            wrapper.style.setProperty("--label-font-scale", (currentScale / 100).toFixed(2));
+            wrapper.style.setProperty("--label-font-px", `${fontPx}px`);
+            wrapper.style.setProperty("--label-font-family", fontFamily);
+        }
 
         applyScaleToLabels();
     }
@@ -1828,6 +1920,7 @@
                         <div class="label-footer">Wildnsect 지조</div>
                     </div>
                 </div>`;
+            updateLabelStyle();
             return;
         }
 
@@ -1932,7 +2025,7 @@
             wrapper.appendChild(outerBox);
         });
 
-        setTimeout(applyScaleToLabels, 50);
+        setTimeout(updateLabelStyle, 50);
     }
 
     async function downloadAllLabelsJpg() {
