@@ -1459,6 +1459,7 @@
 
         const edgeSet = new Set();
         const rawEdges = [];
+        const referencedWdLines = new Set();
 
         sortedPedigreeList.forEach(child => {
             const childCellKey = `${child.line}__${child.gen || "-"}`;
@@ -1476,6 +1477,7 @@
                 const pGen = pNode ? (pNode.gen || "-") : (parseCodeMeta(pNorm, "").gen || "-");
                 const parentCellKey = `${pLine}__${pGen}`;
                 if (!pLine || !cellMap.has(parentCellKey) || parentCellKey === childCellKey) return false;
+                if (pGen.toUpperCase() === "WD") referencedWdLines.add(pLine);
                 const pCell = cellMap.get(parentCellKey);
                 pCell.rolesSet.add(role);
                 if (!childCell.parentKeys.includes(parentCellKey)) childCell.parentKeys.push(parentCellKey);
@@ -1495,6 +1497,7 @@
                     );
                     candidates.forEach(pCell => {
                         if (pCell.cellKey === childCellKey) return;
+                        if (pCell.gen.toUpperCase() === "WD") referencedWdLines.add(pCell.line);
                         if (!childCell.parentKeys.includes(pCell.cellKey)) childCell.parentKeys.push(pCell.cellKey);
                         const eKey = `${pCell.cellKey}__TO__${childCellKey}`;
                         if (!edgeSet.has(eKey)) {
@@ -1504,6 +1507,22 @@
                     });
                 });
             }
+
+            // FH, FJ, GK, GL 등 조합 라인명의 문자에 대응하는 WD 부모 라인 보존
+            if (child.genRank > 1 && child.line.length >= 2 && !CROSS_SEP_REGEX.test(child.line)) {
+                Array.from(child.line).forEach(ch => {
+                    const wdKey = `${ch}__WD`;
+                    if (cellMap.has(wdKey)) {
+                        referencedWdLines.add(ch);
+                        const eKey = `${wdKey}__TO__${childCellKey}`;
+                        if (!edgeSet.has(eKey) && child.genRank === 3) {
+                            edgeSet.add(eKey);
+                            rawEdges.push({ from: wdKey, to: childCellKey, cross: ch !== child.line });
+                            if (!childCell.parentKeys.includes(wdKey)) childCell.parentKeys.push(wdKey);
+                        }
+                    }
+                });
+            }
         });
 
         rawEdges.forEach(e => {
@@ -1511,8 +1530,9 @@
             if (cellMap.has(e.to)) cellMap.get(e.to).incomingCount += 1;
         });
 
+        // 연결된 카드 + 참조된 WD 라인 카드(H~L 등) 보존
         const connectedCells = Array.from(cellMap.values()).filter(
-            c => c.incomingCount > 0 || c.outgoingCount > 0
+            c => c.incomingCount > 0 || c.outgoingCount > 0 || (c.gen.toUpperCase() === "WD" && referencedWdLines.has(c.line))
         );
         const connectedKeys = new Set(connectedCells.map(c => c.cellKey));
         const edges = rawEdges.filter(e => connectedKeys.has(e.from) && connectedKeys.has(e.to));
@@ -1604,7 +1624,6 @@
 
         const targetNode = pedigreeMap[targetNormId];
 
-        // 1. 조상 BFS (각 개체가 어떤 자식의 부/모인지 기록)
         const ancestorMap = new Map();
         const roleByChildAndParent = new Map();
         let ancQueue = [];
@@ -1651,7 +1670,6 @@
 
         const ancestorNodes = Array.from(ancestorMap.values()).sort(compareByGenThenYearAsc);
 
-        // 2. 후손 BFS
         const descendantNodes = [];
         const descVisited = new Set([targetNode.normId]);
         let descQueue = (targetNode.childrenNorms || []).map(cid => pedigreeMap[cid]).filter(Boolean);
@@ -1673,7 +1691,6 @@
         const activePool = [...ancestorNodes, targetNode, ...descendantNodes];
         const activeSet = new Set(activePool.map(n => n.normId));
 
-        // 3. 엣지 생성 (WD -> WF1 -> WF2 -> 후손 지시선 포함)
         const edges = [];
         activePool.forEach(child => {
             if (child.sireNorm && activeSet.has(child.sireNorm)) {
@@ -1686,7 +1703,6 @@
             }
         });
 
-        // 4. 조상을 세대(genRank)별로 묶어 WD가 가장 위로 올라오게 행 구성
         const ancTierMap = new Map();
         ancestorNodes.forEach(n => {
             const key = `${n.genRank}__${n.gen || "-"}`;
@@ -1777,7 +1793,6 @@
         `;
     }
 
-    // 가로 스크롤 영역에 가려진 부분까지 포함해 계통도 전체를 JPG로 저장
     async function downloadPedigreeJpg() {
         const wrap = document.getElementById("pedigreeCanvasWrap");
         const stage = wrap?.querySelector(".vtree-stage");
