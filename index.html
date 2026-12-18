@@ -402,7 +402,7 @@
             --pedigree-font-scale: 1;
             --pedigree-font-px: 12px;
             --pedigree-size-scale: 1;
-            --pedigree-row-gap: 150px;
+            --pedigree-row-gap: 130px;
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
@@ -528,11 +528,11 @@
         .vtree-node {
             flex: 0 0 auto;
             min-width: calc(130px * var(--pedigree-size-scale));
-            max-width: calc(220px * var(--pedigree-size-scale));
+            max-width: calc(260px * var(--pedigree-size-scale));
             background: #e0f2fe;
             border: calc(1.5px * var(--pedigree-size-scale)) solid #0284c7;
             border-radius: calc(8px * var(--pedigree-size-scale));
-            padding: calc(7px * var(--pedigree-size-scale)) calc(10px * var(--pedigree-size-scale));
+            padding: calc(7px * var(--pedigree-size-scale)) calc(12px * var(--pedigree-size-scale));
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
@@ -689,7 +689,7 @@
             </div>
             <div class="menu-card" onclick="switchView('pedigree')">
                 <h3>🌿 계통도 뷰어</h3>
-                <p><strong>엑셀 전체 계통도</strong>는 세대별 진행과 교배 화살표를 보여주고, <strong>특정개체전체계통도</strong>는 선택한 개체의 상·하위 계보를 세로 화살표 트리로 추적합니다.</p>
+                <p><strong>엑셀 전체 계통도</strong>는 세대별 진행과 교배 화살표를 보여주고, <strong>특정개체전체계통도</strong>는 선택한 개체의 상·하위 계보를 세대별 세로 화살표 트리로 추적합니다.</p>
             </div>
         </div>
     </div>
@@ -839,7 +839,7 @@
         <div class="pedigree-toolbar hidden" id="singleTargetToolbar">
             <div class="input-group">
                 <label for="pedigreeSearch">특정 개체 고유번호 검색</label>
-                <input type="text" id="pedigreeSearch" placeholder="예: E×B1-WF2-2027--01 또는 WF2" oninput="filterPedigreeSelect()">
+                <input type="text" id="pedigreeSearch" placeholder="예: E×B4-WF2-2027--01-mm 또는 WF2" oninput="filterPedigreeSelect()">
             </div>
             <div class="input-group">
                 <label for="pedigreeTargetSelect">기준 개체 선택 (같은 세대 내 연도 빠른 순 정렬)</label>
@@ -980,7 +980,6 @@
         if (parts.length < 3) return false;
 
         const linePart = parts[0].trim();
-        // 단일 라인(A, B1) 및 교배 라인(E×B1, E*B1) 허용
         if (!/^[A-Za-z0-9]+(?:[×xX*][A-Za-z0-9]+)*$/.test(linePart) || linePart.length > 20) {
             return false;
         }
@@ -1488,7 +1487,6 @@
                 return true;
             });
 
-            // D/E열 부모 ID가 비어 있어도 라인명이 E×B1 형태면 직전 세대 부모 라인과 연결
             if (!hadExplicitParent && Array.isArray(child.parentLines) && child.parentLines.length > 0) {
                 const prevGenRank = child.genRank - 1;
                 child.parentLines.forEach(pLine => {
@@ -1513,7 +1511,6 @@
             if (cellMap.has(e.to)) cellMap.get(e.to).incomingCount += 1;
         });
 
-        // 누대/교배 연결이 전혀 없는 고립 노드(예: I (WD)♀) 제외
         const connectedCells = Array.from(cellMap.values()).filter(
             c => c.incomingCount > 0 || c.outgoingCount > 0
         );
@@ -1607,29 +1604,54 @@
 
         const targetNode = pedigreeMap[targetNormId];
 
-        const ancestorNodes = [];
-        const ancVisited = new Set([targetNode.normId]);
+        // 1. 조상 BFS (각 개체가 어떤 자식의 부/모인지 기록)
+        const ancestorMap = new Map();
+        const roleByChildAndParent = new Map();
         let ancQueue = [];
-        if (targetNode.sireNorm) ancQueue.push({ normId: targetNode.sireNorm, rawId: targetNode.sireId, role: "부(♂)" });
-        if (targetNode.damNorm) ancQueue.push({ normId: targetNode.damNorm, rawId: targetNode.damId, role: "모(♀)" });
+
+        if (targetNode.sireNorm) {
+            ancQueue.push({ normId: targetNode.sireNorm, rawId: targetNode.sireId, role: "부(♂)", childId: targetNode.id });
+            roleByChildAndParent.set(`${targetNode.normId}->${targetNode.sireNorm}`, "부(♂)");
+        }
+        if (targetNode.damNorm) {
+            ancQueue.push({ normId: targetNode.damNorm, rawId: targetNode.damId, role: "모(♀)", childId: targetNode.id });
+            roleByChildAndParent.set(`${targetNode.normId}->${targetNode.damNorm}`, "모(♀)");
+        }
 
         while (ancQueue.length > 0) {
             const nextQ = [];
             ancQueue.forEach(item => {
-                if (!item.normId || ancVisited.has(item.normId)) return;
-                ancVisited.add(item.normId);
+                if (!item.normId) return;
                 const found = pedigreeMap[item.normId];
                 const node = found
-                    ? { ...found, roleLabel: item.role, missing: false }
-                    : { id: item.rawId, normId: item.normId, ...parseCodeMeta(item.rawId, ""), sireNorm: "", damNorm: "", roleLabel: item.role, missing: true };
-                ancestorNodes.push(node);
-                if (node.sireNorm) nextQ.push({ normId: node.sireNorm, rawId: node.sireId, role: `${node.id} 부(♂)` });
-                if (node.damNorm) nextQ.push({ normId: node.damNorm, rawId: node.damId, role: `${node.id} 모(♀)` });
+                    ? { ...found, missing: false }
+                    : { id: item.rawId, normId: item.normId, ...parseCodeMeta(item.rawId, ""), sireNorm: "", damNorm: "", missing: true };
+
+                if (!ancestorMap.has(item.normId)) {
+                    ancestorMap.set(item.normId, { ...node, roleLabels: new Set([item.role]) });
+                } else {
+                    ancestorMap.get(item.normId).roleLabels.add(item.role);
+                }
+
+                if (node.sireNorm) {
+                    roleByChildAndParent.set(`${node.normId}->${node.sireNorm}`, "부(♂)");
+                    if (!ancestorMap.has(node.sireNorm)) {
+                        nextQ.push({ normId: node.sireNorm, rawId: node.sireId, role: `${node.id} 부(♂)` });
+                    }
+                }
+                if (node.damNorm) {
+                    roleByChildAndParent.set(`${node.normId}->${node.damNorm}`, "모(♀)");
+                    if (!ancestorMap.has(node.damNorm)) {
+                        nextQ.push({ normId: node.damNorm, rawId: node.damId, role: `${node.id} 모(♀)` });
+                    }
+                }
             });
             ancQueue = nextQ;
         }
-        ancestorNodes.sort(compareByGenThenYearAsc);
 
+        const ancestorNodes = Array.from(ancestorMap.values()).sort(compareByGenThenYearAsc);
+
+        // 2. 후손 BFS
         const descendantNodes = [];
         const descVisited = new Set([targetNode.normId]);
         let descQueue = (targetNode.childrenNorms || []).map(cid => pedigreeMap[cid]).filter(Boolean);
@@ -1651,30 +1673,43 @@
         const activePool = [...ancestorNodes, targetNode, ...descendantNodes];
         const activeSet = new Set(activePool.map(n => n.normId));
 
+        // 3. 엣지 생성 (WD -> WF1 -> WF2 -> 후손 지시선 포함)
         const edges = [];
         activePool.forEach(child => {
             if (child.sireNorm && activeSet.has(child.sireNorm)) {
-                const p = pedigreeMap[child.sireNorm];
+                const p = pedigreeMap[child.sireNorm] || ancestorMap.get(child.sireNorm);
                 edges.push({ from: child.sireNorm, to: child.normId, cross: p && p.line !== child.line });
             }
             if (child.damNorm && activeSet.has(child.damNorm)) {
-                const p = pedigreeMap[child.damNorm];
+                const p = pedigreeMap[child.damNorm] || ancestorMap.get(child.damNorm);
                 edges.push({ from: child.damNorm, to: child.normId, cross: p && p.line !== child.line });
             }
         });
 
+        // 4. 조상을 세대(genRank)별로 묶어 WD가 가장 위로 올라오게 행 구성
+        const ancTierMap = new Map();
+        ancestorNodes.forEach(n => {
+            const key = `${n.genRank}__${n.gen || "-"}`;
+            if (!ancTierMap.has(key)) {
+                ancTierMap.set(key, { genRank: n.genRank, gen: n.gen || "-", nodes: [] });
+            }
+            ancTierMap.get(key).nodes.push(n);
+        });
+        const sortedAncTiers = Array.from(ancTierMap.values()).sort((a, b) => a.genRank - b.genRank);
+
         const levelsHtml = [];
 
-        if (ancestorNodes.length > 0) {
+        sortedAncTiers.forEach(tier => {
             levelsHtml.push(`
                 <div class="vtree-band">
                     <div class="vtree-row">
-                        ${ancestorNodes.map(n => {
+                        ${tier.nodes.map(n => {
                             const colorClass = getBoxColorClass(n.gen, [n]);
                             const clickId = pedigreeMap[n.normId] ? n.normId : "";
+                            const rolesText = Array.from(n.roleLabels || []).join(", ");
                             return `
                                 <div class="vtree-node ${colorClass}" data-node-key="${n.normId}" ${clickId ? `onclick="focusSinglePedigree('${clickId}')"` : ""}>
-                                    <div class="vtree-node-badge">${n.roleLabel || "조상"} · ${n.line}</div>
+                                    <div class="vtree-node-badge">${rolesText || "조상"} · ${n.gen}</div>
                                     <div class="vtree-node-title">${n.id}</div>
                                 </div>
                             `;
@@ -1682,7 +1717,7 @@
                     </div>
                 </div>
             `);
-        }
+        });
 
         const tColorClass = getBoxColorClass(targetNode.gen, [targetNode]);
         levelsHtml.push(`
@@ -1697,21 +1732,33 @@
         `);
 
         if (descendantNodes.length > 0) {
-            levelsHtml.push(`
-                <div class="vtree-band">
-                    <div class="vtree-row">
-                        ${descendantNodes.map(d => {
-                            const colorClass = getBoxColorClass(d.gen, [d]);
-                            return `
-                                <div class="vtree-node ${colorClass}" data-node-key="${d.normId}" onclick="focusSinglePedigree('${d.normId}')">
-                                    <div class="vtree-node-badge">${d.line} · ${d.gen}</div>
-                                    <div class="vtree-node-title">${d.id}</div>
-                                </div>
-                            `;
-                        }).join("")}
+            const descTierMap = new Map();
+            descendantNodes.forEach(d => {
+                const key = `${d.genRank}__${d.gen || "-"}`;
+                if (!descTierMap.has(key)) {
+                    descTierMap.set(key, { genRank: d.genRank, gen: d.gen || "-", nodes: [] });
+                }
+                descTierMap.get(key).nodes.push(d);
+            });
+            const sortedDescTiers = Array.from(descTierMap.values()).sort((a, b) => a.genRank - b.genRank);
+
+            sortedDescTiers.forEach(tier => {
+                levelsHtml.push(`
+                    <div class="vtree-band">
+                        <div class="vtree-row">
+                            ${tier.nodes.map(d => {
+                                const colorClass = getBoxColorClass(d.gen, [d]);
+                                return `
+                                    <div class="vtree-node ${colorClass}" data-node-key="${d.normId}" onclick="focusSinglePedigree('${d.normId}')">
+                                        <div class="vtree-node-badge">${d.line} · ${d.gen}</div>
+                                        <div class="vtree-node-title">${d.id}</div>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
                     </div>
-                </div>
-            `);
+                `);
+            });
         }
 
         const safeEdgesJson = JSON.stringify(edges).replace(/"/g, '&quot;');
