@@ -172,6 +172,31 @@
             width: 100%;
             box-sizing: border-box;
         }
+        .search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+        .search-row input[type="text"] {
+            flex: 1;
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            background: #fff;
+        }
+        .mini-btn {
+            padding: 8px 10px;
+            font-size: 12px;
+            background: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            width: auto;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        .mini-btn:hover { background: #cbd5e1; }
 
         /* 다중 선택 ID 셀렉터 박스 */
         .id-multi-select-box {
@@ -186,6 +211,8 @@
             display: flex;
             gap: 6px;
             margin-bottom: 6px;
+            flex-wrap: wrap;
+            align-items: center;
         }
         .id-control-btns button {
             padding: 4px 8px;
@@ -198,6 +225,17 @@
             width: auto;
         }
         .id-control-btns button:hover { background: #5a6268; }
+        .id-control-btns .search-select-btn {
+            background: #0284c7;
+        }
+        .id-control-btns .search-select-btn:hover {
+            background: #0369a1;
+        }
+        .id-count-info {
+            font-size: 12px;
+            color: #475569;
+            margin-left: auto;
+        }
 
         .id-grid {
             display: grid;
@@ -212,6 +250,11 @@
             gap: 4px;
             margin-bottom: 0;
             cursor: pointer;
+        }
+        .id-empty-msg {
+            font-size: 12px;
+            color: #64748b;
+            padding: 8px 4px;
         }
 
         /* 개별 열 체크박스 영역 */
@@ -689,7 +732,7 @@
     <div class="top-nav">
         <div class="title-group">
             <h2 id="pageTitle">Wildnsect</h2>
-            <span class="last-modified-badge">코드 최종 수정: 2026-12-18 17:58 (KST)</span>
+            <span class="last-modified-badge">코드 최종 수정: 2026-12-19 18:06 (KST)</span>
         </div>
         <div class="nav-tabs">
             <button type="button" class="nav-tab-btn active" id="tab-home" onclick="switchView('home')">시작 화면</button>
@@ -707,15 +750,15 @@
 
     <!-- 1. 시작 화면 -->
     <div id="view-home">
-        <div class="home-meta-bar">코드 최종 수정 일시: 2026년 12월 18일 17시 58분 (KST)</div>
+        <div class="home-meta-bar">코드 최종 수정 일시: 2026년 12월 19일 18시 06분 (KST)</div>
         <div class="home-menu-grid">
             <div class="menu-card" onclick="switchView('label')">
                 <h3>🏷️ 데이터 라벨기</h3>
-                <p>WF1 시트 기준으로 개체 고유번호를 다중 선택하고, 병 그룹 합치기·단위 밀착·크기 비율(%)·글꼴·글자 크기 조절 후 인쇄 및 JPG 일괄 저장을 진행합니다.</p>
+                <p>WF1 시트 기준으로 고유번호 검색·다중 선택, 병 그룹 합치기·단위 밀착·크기 비율(%)·글꼴·글자 크기 조절 후 인쇄 및 JPG 일괄 저장을 진행합니다.</p>
             </div>
             <div class="menu-card" onclick="switchView('pedigree')">
                 <h3>🌿 계통도 뷰어</h3>
-                <p><strong>엑셀 전체 계통도</strong>는 세대별 진행과 교배 화살표를 보여주고, <strong>특정개체전체계통도</strong>는 선택한 개체의 상·하위 계보를 세대별 세로 화살표 트리로 추적합니다.</p>
+                <p><strong>엑셀 전체 계통도</strong>는 세대별 진행과 교배 화살표를 보여주고, <strong>특정개체전체계통도</strong>는 고유번호 검색·선택으로 상·하위 계보를 추적합니다.</p>
             </div>
         </div>
     </div>
@@ -723,12 +766,18 @@
     <!-- 2. 데이터 라벨기 화면 -->
     <div id="view-label" class="hidden">
         <div class="input-row">
-            <!-- 1단계: B열 고유번호 선택 (다중 선택 기능) -->
+            <!-- 1단계: B열 고유번호 검색 및 다중 선택 -->
             <div class="input-group">
-                <label>1단계: B열 고유 번호(ID) 선택 (다중 선택 가능)</label>
+                <label for="labelIdSearch">1단계: 고유번호 검색 및 선택 (다중 선택 가능)</label>
+                <div class="search-row">
+                    <input type="text" id="labelIdSearch" placeholder="고유번호 검색 (예: D-WF1, 06, 43.3)" oninput="renderLabelIdList()">
+                    <button type="button" class="mini-btn" onclick="clearLabelIdSearch()">초기화</button>
+                </div>
                 <div class="id-control-btns">
+                    <button type="button" class="search-select-btn" onclick="selectFilteredIds(true)">검색결과 선택</button>
                     <button type="button" onclick="selectAllIds(true)">전체 선택</button>
                     <button type="button" onclick="selectAllIds(false)">전체 해제</button>
+                    <span class="id-count-info" id="labelIdCountInfo">선택 0 / 전체 0</span>
                 </div>
                 <div class="id-multi-select-box" id="idMultiSelectContainer">
                     엑셀 파일을 업로드하면 ID 목록이 표시됩니다.
@@ -865,7 +914,10 @@
         <div class="pedigree-toolbar hidden" id="singleTargetToolbar">
             <div class="input-group">
                 <label for="pedigreeSearch">특정 개체 고유번호 검색</label>
-                <input type="text" id="pedigreeSearch" placeholder="예: D-WF1-2025-♀-06-43.3mm 또는 후손" oninput="filterPedigreeSelect()">
+                <div class="search-row">
+                    <input type="text" id="pedigreeSearch" placeholder="예: D-WF1-2025-♀-06-43.3mm 또는 후손" oninput="filterPedigreeSelect()">
+                    <button type="button" class="mini-btn" onclick="clearPedigreeSearch()">초기화</button>
+                </div>
             </div>
             <div class="input-group">
                 <label for="pedigreeTargetSelect">기준 개체 선택 (직계 후손 수 표시)</label>
@@ -895,6 +947,7 @@
     let headers = [];
     let dataMap = {};
     let idList = [];
+    let selectedLabelIds = new Set();
     let currentScale = 100;
 
     // 계통도 상태 (전체 세대 시트 기준)
@@ -995,7 +1048,6 @@
         return String(val).replace(/\s+/g, "").trim().toUpperCase().replace(CROSS_SEP_REGEX, "×");
     }
 
-    // 체장(-68mm, -43.3mm, -mm) 차이를 무시하고 핵심 키 추출 (예: D-WF1-2025-♀-06)
     function makeCoreIdKey(val) {
         const norm = normalizeId(val);
         if (!norm) return "";
@@ -1195,6 +1247,7 @@
             nonWdGenColorMap.set(g, `gen-color-${idx % 5}`);
         });
 
+        document.getElementById("pedigreeSearch").value = "";
         populatePedigreeSelect();
     }
 
@@ -1245,6 +1298,11 @@
         } else {
             select.selectedIndex = 0;
         }
+    }
+
+    function clearPedigreeSearch() {
+        document.getElementById("pedigreeSearch").value = "";
+        filterPedigreeSelect();
     }
 
     function filterPedigreeSelect() {
@@ -1939,6 +1997,8 @@
             headers = [];
             dataMap = {};
             idList = [];
+            selectedLabelIds.clear();
+            document.getElementById("labelIdCountInfo").innerText = "선택 0 / 전체 0";
             document.getElementById("idMultiSelectContainer").innerHTML = "엑셀 파일에 'WF1' 시트가 없습니다.";
             document.getElementById("checkboxContainer").innerHTML = "엑셀 파일에 'WF1' 시트가 없습니다.";
             updateAllLabels();
@@ -1958,6 +2018,7 @@
         rawSheetData = rows.slice(headerRowIdx + 1);
         dataMap = {};
         idList = [];
+        selectedLabelIds.clear();
 
         rawSheetData.forEach(row => {
             const idVal = row[1];
@@ -1970,15 +2031,12 @@
             }
         });
 
-        const idContainer = document.getElementById("idMultiSelectContainer");
-        idContainer.innerHTML = '<div class="id-grid" id="idGrid"></div>';
-        const idGrid = document.getElementById("idGrid");
+        if (idList.length > 0) {
+            selectedLabelIds.add(idList[0]);
+        }
 
-        idList.forEach((idStr, idx) => {
-            const label = document.createElement("label");
-            label.innerHTML = `<input type="checkbox" class="id-checkbox" value="${idStr}" ${idx === 0 ? 'checked' : ''} onchange="updateAllLabels()"> ${idStr}`;
-            idGrid.appendChild(label);
-        });
+        document.getElementById("labelIdSearch").value = "";
+        renderLabelIdList();
 
         const checkboxContainer = document.getElementById("checkboxContainer");
         checkboxContainer.innerHTML = "";
@@ -1996,9 +2054,81 @@
         updateAllLabels();
     }
 
+    function getFilteredLabelIds() {
+        const q = (document.getElementById("labelIdSearch")?.value || "").trim().toLowerCase();
+        if (!q) return idList;
+        return idList.filter(idStr => {
+            const row = dataMap[idStr];
+            const aCol = row && row[0] ? String(row[0]).toLowerCase() : "";
+            return idStr.toLowerCase().includes(q) || aCol.includes(q);
+        });
+    }
+
+    function renderLabelIdList() {
+        const idContainer = document.getElementById("idMultiSelectContainer");
+        if (idList.length === 0) {
+            idContainer.innerHTML = "엑셀 파일을 업로드하면 ID 목록이 표시됩니다.";
+            document.getElementById("labelIdCountInfo").innerText = "선택 0 / 전체 0";
+            return;
+        }
+
+        const filtered = getFilteredLabelIds();
+        document.getElementById("labelIdCountInfo").innerText =
+            `선택 ${selectedLabelIds.size} / 표시 ${filtered.length} (전체 ${idList.length})`;
+
+        if (filtered.length === 0) {
+            idContainer.innerHTML = `<div class="id-empty-msg">검색어와 일치하는 고유번호가 없습니다.</div>`;
+            return;
+        }
+
+        idContainer.innerHTML = '<div class="id-grid" id="idGrid"></div>';
+        const idGrid = document.getElementById("idGrid");
+
+        filtered.forEach(idStr => {
+            const isChecked = selectedLabelIds.has(idStr);
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.className = "id-checkbox";
+            input.value = idStr;
+            input.checked = isChecked;
+            input.onchange = () => toggleLabelIdSelection(idStr, input.checked);
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(" " + idStr));
+            idGrid.appendChild(label);
+        });
+    }
+
+    function toggleLabelIdSelection(idStr, checked) {
+        if (checked) selectedLabelIds.add(idStr);
+        else selectedLabelIds.delete(idStr);
+        document.getElementById("labelIdCountInfo").innerText =
+            `선택 ${selectedLabelIds.size} / 표시 ${getFilteredLabelIds().length} (전체 ${idList.length})`;
+        updateAllLabels();
+    }
+
+    function clearLabelIdSearch() {
+        document.getElementById("labelIdSearch").value = "";
+        renderLabelIdList();
+    }
+
+    function selectFilteredIds(check) {
+        const filtered = getFilteredLabelIds();
+        filtered.forEach(idStr => {
+            if (check) selectedLabelIds.add(idStr);
+            else selectedLabelIds.delete(idStr);
+        });
+        renderLabelIdList();
+        updateAllLabels();
+    }
+
     function selectAllIds(check) {
-        const checkboxes = document.querySelectorAll('.id-checkbox');
-        checkboxes.forEach(cb => cb.checked = check);
+        if (check) {
+            idList.forEach(idStr => selectedLabelIds.add(idStr));
+        } else {
+            selectedLabelIds.clear();
+        }
+        renderLabelIdList();
         updateAllLabels();
     }
 
@@ -2040,9 +2170,9 @@
         wrapper.innerHTML = "";
 
         const selectedSpecies = document.getElementById("speciesSelect").value;
-        const selectedIdCheckboxes = document.querySelectorAll('.id-checkbox:checked');
+        const orderedSelectedIds = idList.filter(idStr => selectedLabelIds.has(idStr));
 
-        if (selectedIdCheckboxes.length === 0) {
+        if (orderedSelectedIds.length === 0) {
             wrapper.innerHTML = `
                 <div class="label-box-outer">
                     <div class="label-box">
@@ -2058,8 +2188,7 @@
             return;
         }
 
-        selectedIdCheckboxes.forEach(cb => {
-            const selectedId = cb.value;
+        orderedSelectedIds.forEach(selectedId => {
             const rowData = dataMap[selectedId];
             if (!rowData) return;
 
